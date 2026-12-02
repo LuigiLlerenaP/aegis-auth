@@ -1,1 +1,123 @@
-<p>home-page works!</p>,
+<section id="overview" aria-labelledby="page-title">
+  <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <p class="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300">Centro de identidad</p>
+      <h1 id="page-title" class="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Resumen de seguridad</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-400">
+        Una vista de demostración para validar los componentes y estilos del flujo de acceso.
+      </p>
+    </div>
+    <p class="text-sm text-slate-400">Organización <span class="font-medium text-slate-200">Aegis Labs</span></p>
+  </div>
+
+  <div class="mt-9 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <article class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+      <p class="text-sm text-slate-400">Estado del servicio</p>
+      <p class="mt-4 flex items-center gap-2 text-xl font-semibold text-white">
+        <span class="size-2 rounded-full bg-emerald-400"></span>Operativo
+      </p>
+      <p class="mt-2 text-xs text-slate-500">Todos los sistemas funcionando</p>
+    </article>
+    <article class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+      <p class="text-sm text-slate-400">Disponibilidad</p>
+      <p class="mt-4 text-2xl font-semibold text-white">99.98<span class="text-base text-slate-400">%</span></p>
+      <p class="mt-2 text-xs text-emerald-300">En los últimos 30 días</p>
+    </article>
+    <article class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+      <p class="text-sm text-slate-400">Verificación en dos pasos</p>
+      <p class="mt-4 text-2xl font-semibold text-white">Activa</p>
+      <p class="mt-2 text-xs text-slate-500">Protección adicional habilitada</p>
+    </article>
+    <article class="rounded-2xl border border-white/10 bg-slate-900 p-5">
+      <p class="text-sm text-slate-400">Accesos hoy</p>
+      <p class="mt-4 text-2xl font-semibold text-white">1,248</p>
+      <p class="mt-2 text-xs text-emerald-300">↑ 12% respecto a ayer</p>
+    </article>
+  </div>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+    <section id="sign-in-flow" class="rounded-2xl border border-white/10 bg-slate-900 p-6 sm:p-8" aria-labelledby="flow-title">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Vista previa</p>
+          <h2 id="flow-title" class="mt-2 text-xl font-semibold text-white">Flujo de inicio de sesión</h2>
+          <p class="mt-2 text-sm text-slate-400">Así se verán los pasos de autenticación en la aplicación.</p>
+        </div>
+        <span class="w-fit rounded-full border border-sky-400/20 bg-sky-400/10 px-3 py-1 text-xs font-medium text-sky-300">Demo local</span>
+      </div>
+
+      <ol class="mt-8 grid gap-3 sm:grid-cols-3">
+        <li class="rounded-xl border border-emerald-400/30 bg-emerald-400/5 p-4">
+          <span class="text-xs font-semibold text-emerald-300">PASO 01</span>
+          <p class="mt-2 font-medium text-white">Credenciales</p>
+          <p class="mt-1 text-xs leading-5 text-slate-400">Correo y contraseña</p>
+        </li>
+        <li class="rounded-xl border border-white/10 bg-slate-950/50 p-4">
+          <span class="text-xs font-semibold text-slate-500">PASO 02</span>
+          <p class="mt-2 font-medium text-white">Verificación</p>
+          <p class="mt-1 text-xs leading-5 text-slate-400">Código de un solo uso</p>
+        </li>
+        <li class="rounded-xl border border-white/10 bg-slate-950/50 p-4">
+          <span class="text-xs font-semibold text-slate-500">PASO 03</span>
+          <p class="mt-2 font-medium text-white">Sesión segura</p>
+          <p class="mt-1 text-xs leading-5 text-slate-400">Acceso concedido</p>
+        </li>
+      </ol>
+
+      <div class="mt-6 flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-slate-400" aria-live="polite">
+          @if (isLoginSimulationActive()) {
+            Simulación activa: credenciales listas para verificar.
+          } @else {
+            La simulación no inicia sesión ni envía datos.
+          }
+        </p>
+        <button
+          brnButton
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center rounded-lg bg-emerald-400 px-5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+          (click)="toggleLoginSimulation()"
+        >
+          {{ isLoginSimulationActive() ? 'Detener simulación' : 'Probar flujo de acceso' }}
+        </button>
+      </div>
+    </section>
+
+    <section id="activity" class="rounded-2xl border border-white/10 bg-slate-900 p-6 sm:p-8" aria-labelledby="activity-title">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Últimos eventos</p>
+          <h2 id="activity-title" class="mt-2 text-xl font-semibold text-white">Actividad reciente</h2>
+        </div>
+        <span class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-slate-400">Hoy</span>
+      </div>
+
+      <ul class="mt-6 divide-y divide-white/5">
+        <li class="flex gap-3 py-4 first:pt-0">
+          <span class="mt-1 grid size-8 shrink-0 place-items-center rounded-lg bg-emerald-400/10 text-emerald-300" aria-hidden="true">✓</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium text-slate-200">Inicio de sesión correcto</p>
+            <p class="mt-1 text-xs text-slate-500">Madrid, España · Hace 2 min</p>
+          </div>
+          <span class="text-xs text-emerald-300">Seguro</span>
+        </li>
+        <li class="flex gap-3 py-4">
+          <span class="mt-1 grid size-8 shrink-0 place-items-center rounded-lg bg-sky-400/10 text-sky-300" aria-hidden="true">↻</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium text-slate-200">Código de verificación enviado</p>
+            <p class="mt-1 text-xs text-slate-500">Correo electrónico · Hace 18 min</p>
+          </div>
+          <span class="text-xs text-slate-400">MFA</span>
+        </li>
+        <li class="flex gap-3 py-4">
+          <span class="mt-1 grid size-8 shrink-0 place-items-center rounded-lg bg-amber-400/10 text-amber-300" aria-hidden="true">!</span>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium text-slate-200">Intento bloqueado</p>
+            <p class="mt-1 text-xs text-slate-500">Credenciales no válidas · Hace 1 h</p>
+          </div>
+          <span class="text-xs text-amber-300">Revisado</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</section>
