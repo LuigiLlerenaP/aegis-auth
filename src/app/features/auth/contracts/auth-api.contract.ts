@@ -1,5 +1,20 @@
+export const AUTH_API_ENDPOINTS = {
+  initiateLogin: '/auth/initiate',
+  verifyOtp: '/auth/verify-otp',
+  resendOtp: '/auth/resend-otp',
+  acceptTerms: '/auth/accept-terms',
+  logout: '/auth/logout',
+} as const;
+
+export const PUBLIC_AUTH_API_ENDPOINTS: readonly string[] = [
+  AUTH_API_ENDPOINTS.initiateLogin,
+  AUTH_API_ENDPOINTS.verifyOtp,
+  AUTH_API_ENDPOINTS.resendOtp,
+  AUTH_API_ENDPOINTS.acceptTerms,
+] as const;
+
 /**
- * PASO 1 (Request): Correo + 6 dígitos de tarjeta + reCAPTCHA + Trampa de Arena
+ * PASO 1 (Request): Correo + 6 dígitos de tarjeta + reCAPTCHA + Trampa de Arena + ReturnUrl de YARP/OpenIddict
  */
 export type InitiateLoginRequestContract = {
   readonly email: string;
@@ -7,10 +22,11 @@ export type InitiateLoginRequestContract = {
   readonly recaptchaToken: string;
   readonly honeypotValue: string;
   readonly clientFillDurationMs: number;
+  readonly returnUrl: string | null;
 };
 
 /**
- * PASO 1 (Response): Reto OTP creado por .NET Identity
+ * PASO 1 (Response): Reto OTP creado por ASP.NET Core Identity
  */
 export type InitiateLoginResponseContract = {
   readonly challengeId: string;
@@ -21,21 +37,39 @@ export type InitiateLoginResponseContract = {
 };
 
 /**
- * PASO 2 (Request): Validación del código OTP de 6 dígitos
+ * PASO 2 (Request): Validación del código OTP de 6 dígitos + ReturnUrl
  */
 export type VerifyOtpRequestContract = {
   readonly challengeId: string;
   readonly otpCode: string;
   readonly recaptchaToken: string;
+  readonly returnUrl: string | null;
 };
 
 /**
- * PASO 2 (Response): Emisión del JWT (El Refresh Token viaja en Cookie HttpOnly)
+ * PASO 2 (Response): Redirect interno o exigencia de aceptación de Términos y Condiciones
  */
 export type VerifyOtpResponseContract = {
-  readonly accessToken: string;
-  readonly expiresInSeconds: number;
-  readonly user: UserSessionProfileContract;
+  readonly requiresTermsAcceptance: boolean;
+  readonly termsVersion?: string;
+  readonly redirectUrl: string | null;
+};
+
+/**
+ * PASO FINAL (Request): Aceptación del contrato digital y política de privacidad
+ */
+export type AcceptTermsRequestContract = {
+  readonly challengeId: string;
+  readonly termsVersion: string;
+  readonly accepted: boolean;
+  readonly returnUrl: string | null;
+};
+
+/**
+ * PASO FINAL (Response): Redirect interno seguro hacia OpenIddict/YARP
+ */
+export type AcceptTermsResponseContract = {
+  readonly redirectUrl: string;
 };
 
 /**
@@ -44,11 +78,4 @@ export type VerifyOtpResponseContract = {
 export type ResendOtpRequestContract = {
   readonly challengeId: string;
   readonly recaptchaToken: string;
-};
-
-export type UserSessionProfileContract = {
-  readonly id: string;
-  readonly email: string;
-  readonly fullName: string;
-  readonly roles: readonly string[];
 };

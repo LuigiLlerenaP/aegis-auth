@@ -1,5 +1,8 @@
-import { Observable } from 'rxjs';
+import type { HttpResponse } from '@angular/common/http';
+import type { Observable } from 'rxjs';
 import type {
+  AcceptTermsRequestContract,
+  AcceptTermsResponseContract,
   InitiateLoginRequestContract,
   InitiateLoginResponseContract,
   ResendOtpRequestContract,
@@ -7,12 +10,22 @@ import type {
   VerifyOtpResponseContract,
 } from '../../features/auth/contracts/auth-api.contract';
 
-export interface IAuthApi {
-  initiateLogin(payload: InitiateLoginRequestContract): Observable<InitiateLoginResponseContract>;
+export type IAuthApi = {
+  readonly initiateLogin: (
+    payload: InitiateLoginRequestContract,
+  ) => Observable<InitiateLoginResponseContract>;
 
-  verifyOtp(payload: VerifyOtpRequestContract): Observable<VerifyOtpResponseContract>;
+  readonly verifyOtp: (
+    payload: VerifyOtpRequestContract,
+  ) => Observable<HttpResponse<VerifyOtpResponseContract>>;
 
-  resendOtp(payload: ResendOtpRequestContract): Observable<InitiateLoginResponseContract>;
+  readonly acceptTerms: (
+    payload: AcceptTermsRequestContract,
+  ) => Observable<HttpResponse<AcceptTermsResponseContract>>;
 
-  logout(): Observable<void>;
-}
+  readonly resendOtp: (
+    payload: ResendOtpRequestContract,
+  ) => Observable<InitiateLoginResponseContract>;
+
+  readonly logout: () => Observable<void>;
+};

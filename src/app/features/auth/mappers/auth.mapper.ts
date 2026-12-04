@@ -1,9 +1,8 @@
-import type {
-  InitiateLoginResponseContract,
-  VerifyOtpResponseContract,
-} from '../contracts/auth-api.contract';
+import type { InitiateLoginResponseContract } from '../contracts/auth-api.contract';
 import type { OtpChallengeState } from '../models/auth-flow.model';
-import { AuthSession } from '../models/session.model';
+
+const SAFE_RELATIVE_PATH_REGEX = /^\/(?!\/|\\)/;
+const CONTROL_CHARS_REGEX = /[\u0000-\u001F\u007F]/;
 
 export const AuthMapper = {
   /**
@@ -15,7 +14,7 @@ export const AuthMapper = {
     nowEpochMs: number = Date.now(),
   ): OtpChallengeState {
     const normalizedEmail = rawEmail.trim().toLowerCase();
-    const challengeExpiresAtEpochMs = nowEpochMs + contract.otpExpiresInSeconds * 1000; // el calculo para saebr cuando expira el reto OTP
+    const challengeExpiresAtEpochMs = nowEpochMs + contract.otpExpiresInSeconds * 1000;
     return {
       rawEmail: normalizedEmail,
       challengeId: contract.challengeId,
@@ -26,19 +25,34 @@ export const AuthMapper = {
   },
 
   /**
-   * Convierte la respuesta HTTP del Paso 2 (Contract) a la sesión activa con JWT (Model)
+   * Sanitiza el ReturnUrl recibido de YARP/OpenIddict o del backend para evitar Open Redirects.
+   * Permite únicamente rutas relativas internas del IDP que inicien con '/' (ej. '/connect/authorize?...').
    */
-  toAuthSession(contract: VerifyOtpResponseContract, nowEpochMs: number = Date.now()): AuthSession {
-    const accessTokenExpiresAtEpochMs = nowEpochMs + contract.expiresInSeconds * 1000; // duracion del token
-    return {
-      accessToken: contract.accessToken,
-      expiresAtEpochMs: accessTokenExpiresAtEpochMs,
-      user: {
-        id: contract.user.id,
-        email: contract.user.email,
-        fullName: contract.user.fullName,
-        roles: contract.user.roles,
-      },
-    };
+  sanitizeReturnUrl(rawUrl: string | null | undefined, fallbackUrl: string): string {
+    const safeFallback = SAFE_RELATIVE_PATH_REGEX.test(fallbackUrl) ? fallbackUrl : '/dashboard';
+
+    if (!rawUrl) {
+      return safeFallback;
+    }
+
+    const trimmed = rawUrl.trim();
+    if (
+      trimmed.length === 0 ||
+      CONTROL_CHARS_REGEX.test(trimmed) ||
+      !SAFE_RELATIVE_PATH_REGEX.test(trimmed)
+    ) {
+      return safeFallback;
+    }
+
+    try {
+      const dummyOrigin = 'https://idp.aegis.local';
+      const parsed = new URL(trimmed, dummyOrigin);
+      if (parsed.origin !== dummyOrigin) {
+        return safeFallback;
+      }
+      return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    } catch {
+      return safeFallback;
+    }
   },
 } as const;

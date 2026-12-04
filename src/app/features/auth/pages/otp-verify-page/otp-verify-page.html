@@ -1,1 +1,141 @@
-<p>otp-verify-page works!</p>,
+<section aria-labelledby="otp-title">
+  <!-- Navegación superior de regreso -->
+  <div class="mb-6">
+    <button
+      brnButton
+      type="button"
+      [disabled]="isLoading()"
+      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+      (click)="onReturnToCredentials()"
+    >
+      <svg
+        class="size-3.5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+      <span>Cambiar correo o tarjeta</span>
+    </button>
+  </div>
+
+  <!-- Cabecera -->
+  <div>
+    <h1
+      id="otp-title"
+      class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]"
+    >
+      Verifica tu identidad
+    </h1>
+    @if (otpChallenge(); as challenge) {
+      <p class="mt-2 text-sm leading-6 text-slate-500">
+        Enviamos un código de {{ otpLength }} dígitos a
+        <span class="font-semibold text-slate-900">
+          {{ challenge.maskedEmail || (challenge.rawEmail | appMaskEmail) }}
+        </span>
+      </p>
+    } @else {
+      <p class="mt-2 text-sm leading-6 text-slate-500">
+        Tu código de verificación ha expirado. Vuelve al paso anterior para solicitar uno nuevo.
+      </p>
+    }
+  </div>
+
+  @if (otpChallenge(); as challenge) {
+    <!-- Barra informativa unificada de expiración e intentos -->
+    <div
+      class="mt-6 mb-6 flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 px-4 py-2.5 text-xs"
+    >
+      <div class="flex items-center gap-2 text-slate-600">
+        <span class="relative flex size-2 shrink-0" aria-hidden="true">
+          <span
+            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
+          ></span>
+          <span class="relative inline-flex size-2 rounded-full bg-emerald-600"></span>
+        </span>
+        <span>
+          Código expira en
+          <span class="ml-0.5 font-mono font-semibold text-emerald-800">
+            {{ formattedExpiry() }}
+          </span>
+        </span>
+      </div>
+
+      <span class="h-3.5 w-px bg-slate-200" aria-hidden="true"></span>
+
+      <span
+        class="font-medium"
+        [class.text-amber-700]="challenge.remainingAttempts <= 1"
+        [class.font-semibold]="challenge.remainingAttempts <= 1"
+        [class.text-slate-600]="challenge.remainingAttempts > 1"
+      >
+        {{ challenge.remainingAttempts }}
+        {{ challenge.remainingAttempts === 1 ? 'intento disponible' : 'intentos disponibles' }}
+      </span>
+    </div>
+
+    <!-- 6 cajitas OTP con separación vertical generosa -->
+    <div class="my-8">
+      <app-otp-code-input
+        [length]="otpLength"
+        [disabled]="isLoading() || !hasActiveChallenge()"
+        [hasError]="errorMessage() !== null"
+        [resetTrigger]="resetTrigger()"
+        (codeChange)="onCodeChange($event)"
+        (codeComplete)="onVerify($event)"
+      />
+    </div>
+
+    <!-- Botón Principal -->
+    <button
+      brnButton
+      type="button"
+      [disabled]="!canSubmit()"
+      class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-900 active:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+      (click)="onVerify()"
+    >
+      @if (isLoading()) {
+        <span
+          class="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+          aria-hidden="true"
+        ></span>
+        <span>Verificando código...</span>
+      } @else {
+        <span>Verificar y continuar</span>
+      }
+    </button>
+
+    <!-- Sección inferior centrada para Reenviar código -->
+    <div class="mt-6 text-center text-sm text-slate-500">
+      <span>¿No recibiste el código?</span>
+      @if (canResendOtp()) {
+        <button
+          brnButton
+          type="button"
+          class="ml-1.5 font-semibold text-emerald-700 underline-offset-4 transition hover:text-emerald-800 hover:underline"
+          (click)="onResend()"
+        >
+          Reenviar nuevo código
+        </button>
+      } @else {
+        <span class="ml-1.5 font-medium text-slate-500">
+          Puedes solicitar uno nuevo en {{ resendSecondsLeft() }}s
+        </span>
+      }
+    </div>
+  } @else {
+    <div class="mt-8">
+      <button
+        brnButton
+        type="button"
+        class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-emerald-800 px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-900 active:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+        (click)="onReturnToCredentials()"
+      >
+        Volver al inicio de sesión
+      </button>
+    </div>
+  }
+</section>

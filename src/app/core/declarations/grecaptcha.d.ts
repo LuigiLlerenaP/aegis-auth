@@ -1,4 +1,4 @@
-import type { RecaptchaAction } from '../contracts/recaptcha.types';
+import type { RecaptchaAction } from '../../shared/contracts/recaptcha.contract';
 
 declare global {
   interface Window {

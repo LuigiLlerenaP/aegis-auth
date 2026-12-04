@@ -1,12 +1,8 @@
-export type UserSessionProfile = {
-  readonly id: string;
-  readonly email: string;
-  readonly fullName: string;
-  readonly roles: readonly string[];
-};
-
-export type AuthSession = {
-  readonly accessToken: string;
-  readonly expiresAtEpochMs: number;
-  readonly user: UserSessionProfile;
+/**
+ * Estado mínimo de sesión en el cliente (sin JWT).
+ * La autenticación real vive en cookies HttpOnly gestionadas por ASP.NET Core Identity / OpenIddict.
+ */
+export type CookieSessionState = {
+  readonly isAuthenticated: boolean;
+  readonly email: string | null;
 };

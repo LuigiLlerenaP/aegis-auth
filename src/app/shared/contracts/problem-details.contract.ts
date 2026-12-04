@@ -1,5 +1,10 @@
 export type ErrorCode =
-  'INVALID_CREDENTIALS' | 'INVALID_OTP' | 'ACCOUNT_LOCKED' | 'RATE_LIMITED' | 'BOT_DETECTED';
+  | 'INVALID_CREDENTIALS'
+  | 'INVALID_OTP'
+  | 'OTP_EXPIRED'
+  | 'ACCOUNT_LOCKED'
+  | 'RATE_LIMITED'
+  | 'BOT_DETECTED';
 
 export type ProblemDetailsContract = {
   readonly type?: string;

@@ -1,1 +1,16 @@
-<p>honeypot-field works!</p>,
+<div
+  class="pointer-events-none fixed -left-[9999px] top-0 h-px w-px overflow-hidden opacity-0"
+  aria-hidden="true"
+>
+  <label [attr.for]="'hp-' + fieldName()">Sitio web corporativo</label>
+  <input
+    type="text"
+    [id]="'hp-' + fieldName()"
+    [attr.name]="fieldName()"
+    [value]="value()"
+    autocomplete="off"
+    tabindex="-1"
+    aria-hidden="true"
+    (input)="onInput($event)"
+  />
+</div>

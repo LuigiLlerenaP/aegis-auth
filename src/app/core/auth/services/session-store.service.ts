@@ -1,36 +1,31 @@
 import { computed, Service, signal } from '@angular/core';
-import type { AuthSession, UserSessionProfile } from '../../../features/auth/models/session.model';
+import type { CookieSessionState } from '../../../features/auth/models/session.model';
 
+const ANONYMOUS_SESSION: CookieSessionState = {
+  isAuthenticated: false,
+  email: null,
+} as const;
+
+/**
+ * Almacena únicamente el estado mínimo de UI de sesión (sin JWT ni tokens).
+ * La sesión real la gestiona ASP.NET Core Identity / OpenIddict vía cookies HttpOnly.
+ */
 @Service()
 export class SessionStoreService {
-  private readonly sessionState = signal<AuthSession | null>(null); //estado privado
+  private readonly sessionState = signal<CookieSessionState>(ANONYMOUS_SESSION);
 
-  // maneja el estdo de  gurad  intrepres  y ui
   readonly session = this.sessionState.asReadonly();
-  readonly currentUser = computed<UserSessionProfile | null>(
-    () => this.sessionState()?.user ?? null,
-  );
-  readonly accessToken = computed<string | null>(() => this.sessionState()?.accessToken ?? null);
+  readonly isAuthenticated = computed<boolean>(() => this.sessionState().isAuthenticated);
+  readonly authenticatedEmail = computed<string | null>(() => this.sessionState().email);
 
-  readonly isAuthenticated = computed<boolean>(() => {
-    const active = this.sessionState();
-    if (!active) {
-      return false;
-    }
-    const currentTimeWithSafetyMargin = Date.now() + 10_000;
-    return currentTimeWithSafetyMargin < active.expiresAtEpochMs;
-  });
-
-  setSession(session: AuthSession): void {
-    this.sessionState.set(session);
+  markAuthenticated(email: string | null = null): void {
+    this.sessionState.set({
+      isAuthenticated: true,
+      email,
+    });
   }
 
   clearSession(): void {
-    this.sessionState.set(null);
-  }
-
-  hasRole(role: string): boolean {
-    const roles = this.currentUser()?.roles ?? [];
-    return roles.includes(role);
+    this.sessionState.set(ANONYMOUS_SESSION);
   }
 }

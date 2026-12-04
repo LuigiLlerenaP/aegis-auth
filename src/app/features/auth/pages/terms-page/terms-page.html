@@ -1,0 +1,140 @@
+<section aria-labelledby="terms-title">
+  <!-- Indicador superior sutil -->
+  <div class="mb-5 flex items-center justify-between gap-3">
+    <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+      PASO FINAL • CONTRATO DIGITAL Y PRIVACIDAD (Versión {{ displayVersion() }})
+    </p>
+  </div>
+
+  <div class="mb-5">
+    <h1
+      id="terms-title"
+      class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[26px]"
+    >
+      Términos y Condiciones
+    </h1>
+    <p class="mt-1.5 text-sm leading-6 text-slate-500">
+      Antes de completar tu acceso al portal, revisa y acepta el contrato de Banca Electrónica y
+      nuestra Política de Tratamiento de Datos Personales.
+    </p>
+  </div>
+
+  <!-- Cláusulas con scroll vertical estilizado -->
+  <div
+    tabindex="0"
+    role="region"
+    aria-label="Contenido de Términos y Condiciones y Política de Privacidad"
+    class="max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600 shadow-inner focus-visible:outline-2 focus-visible:outline-emerald-700"
+  >
+    <div class="space-y-4">
+      <div>
+        <h2 class="font-semibold text-slate-900">1. Condiciones de Uso de Banca Electrónica</h2>
+        <p class="mt-1">
+          El acceso al portal digital de Aegis Financial Security es personal e intransferible. El
+          titular se compromete a custodiar los elementos de identificación vinculados a su correo
+          electrónico, los dígitos de verificación de su tarjeta y los dispositivos autorizados,
+          notificando de inmediato cualquier actividad no reconocida.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-semibold text-slate-900">
+          2. Autenticación Reforzada y Códigos de Un Solo Uso (OTP)
+        </h2>
+        <p class="mt-1">
+          Cada inicio de sesión requiere validación en dos factores mediante un código OTP temporal
+          enviado al canal registrado. Los códigos tienen vigencia limitada y un máximo de tres (3)
+          intentos fallidos; superado este umbral, el sistema aplicará un bloqueo preventivo
+          automático para resguardar tu cuenta.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-semibold text-slate-900">
+          3. Tratamiento y Protección de Datos Personales
+        </h2>
+        <p class="mt-1">
+          De conformidad con la normativa vigente de protección de datos personales, autorizas el
+          tratamiento de tus datos de identificación, trazabilidad de acceso, dirección IP y señales
+          anti-fraude exclusivamente para verificar tu identidad, prevenir accesos no autorizados,
+          cumplir obligaciones regulatorias y prestar los servicios contratados.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-semibold text-slate-900">
+          4. Seguridad de Sesión, Cookies HttpOnly y Prevención de Fraude
+        </h2>
+        <p class="mt-1">
+          La sesión autenticada se gestiona íntegramente en el Proveedor de Identidad (OpenIddict /
+          ASP.NET Core Identity) mediante cookies cifradas <code class="font-mono">HttpOnly</code> y
+          protección Antiforgery (CSRF), sin almacenar credenciales ni tokens de acceso en el
+          almacenamiento local del navegador.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-semibold text-slate-900">5. Vigencia y Registro de Aceptación</h2>
+        <p class="mt-1">
+          Al marcar la casilla inferior y confirmar tu acceso, se registrará electrónicamente tu
+          consentimiento informado junto con la versión vigente del contrato
+          (<span class="font-mono font-medium text-slate-800">v{{ displayVersion() }}</span>), fecha
+          y hora de aceptación.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkbox interactivo -->
+  <label
+    for="accept-terms-checkbox"
+    class="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-slate-300"
+    [class.border-emerald-700/50]="hasAccepted()"
+    [class.bg-emerald-50/40]="hasAccepted()"
+  >
+    <input
+      id="accept-terms-checkbox"
+      type="checkbox"
+      [checked]="hasAccepted()"
+      [disabled]="isLoading()"
+      class="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-slate-300 accent-emerald-800 focus:ring-2 focus:ring-emerald-700/20 disabled:cursor-not-allowed"
+      (change)="onToggleAcceptance($event)"
+    />
+    <span class="text-xs leading-5 font-medium text-slate-700">
+      He leído y acepto los Términos y Condiciones del servicio y la Política de Privacidad
+    </span>
+  </label>
+
+  <!-- Acciones -->
+  <div class="mt-6 space-y-3">
+    <button
+      brnButton
+      type="button"
+      [disabled]="!canAccept()"
+      class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-900 active:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+      (click)="onAccept()"
+    >
+      @if (isLoading()) {
+        <span
+          class="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
+          aria-hidden="true"
+        ></span>
+        <span>Registrando aceptación...</span>
+      } @else {
+        <span>Aceptar y continuar al portal</span>
+      }
+    </button>
+
+    <div class="text-center">
+      <button
+        brnButton
+        type="button"
+        [disabled]="isLoading()"
+        class="text-xs font-medium text-slate-500 transition hover:text-rose-700 disabled:opacity-50"
+        (click)="onReject()"
+      >
+        Rechazar y cancelar acceso
+      </button>
+    </div>
+  </div>
+</section>

@@ -1,1 +1,38 @@
-<p>otp-code-input works!</p>,
+<div
+  class="grid grid-cols-6 gap-2.5 sm:gap-3"
+  role="group"
+  aria-label="Código de verificación de 6 dígitos"
+>
+  @for (slot of slots(); track slot) {
+    <input
+      #digitInput
+      type="text"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      maxlength="1"
+      [attr.autocomplete]="slot === 0 ? 'one-time-code' : 'off'"
+      [attr.aria-label]="'Dígito ' + (slot + 1) + ' de ' + length()"
+      [attr.aria-invalid]="hasError() ? 'true' : null"
+      [disabled]="disabled()"
+      [value]="digits()[slot] ?? ''"
+      class="h-14 w-full rounded-xl border-2 text-center font-mono text-2xl font-bold text-slate-900 shadow-2xs transition-all duration-150 placeholder:text-slate-300 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+      [class.border-rose-400]="hasError()"
+      [class.bg-rose-50/40]="hasError()"
+      [class.focus:border-rose-500]="hasError()"
+      [class.focus:bg-white]="true"
+      [class.focus:ring-4]="true"
+      [class.focus:ring-rose-500/10]="hasError()"
+      [class.border-emerald-600/60]="!hasError() && !!digits()[slot]"
+      [class.bg-white]="!hasError() && !!digits()[slot]"
+      [class.border-slate-200]="!hasError() && !digits()[slot]"
+      [class.bg-slate-50/50]="!hasError() && !digits()[slot]"
+      [class.focus:border-emerald-700]="!hasError()"
+      [class.focus:ring-emerald-700/10]="!hasError()"
+      placeholder="•"
+      (input)="onInput(slot, $event)"
+      (keydown)="onKeyDown(slot, $event)"
+      (paste)="onPaste(slot, $event)"
+      (focus)="onFocus($event)"
+    />
+  }
+</div>
