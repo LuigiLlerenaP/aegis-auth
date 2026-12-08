@@ -1,0 +1,37 @@
+<div class="flex items-center" [class]="compact() ? 'gap-2.5' : 'gap-3'">
+  <span
+    class="grid shrink-0 place-items-center bg-white/10 text-emerald-200"
+    [class]="compact() ? 'size-8 rounded-md' : 'size-9 rounded-lg'"
+    aria-hidden="true"
+  >
+    <svg
+      [class]="compact() ? 'size-4' : 'size-[18px]'"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"
+      />
+      <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.75 1.75 3.5-3.75" />
+    </svg>
+  </span>
+
+  <div class="min-w-0">
+    <p
+      class="truncate font-semibold leading-tight text-white"
+      [class]="compact() ? 'text-xs tracking-[0.12em]' : 'text-[13px] tracking-[0.14em]'"
+    >
+      {{ title() }}
+    </p>
+    <p
+      class="truncate leading-normal text-emerald-100/65"
+      [class]="compact() ? 'text-[11px]' : 'text-xs'"
+    >
+      {{ subtitle() }}
+    </p>
+  </div>
+</div>

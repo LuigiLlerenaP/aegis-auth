@@ -1,34 +1,30 @@
 <section aria-labelledby="terms-title">
-  <!-- Indicador superior sutil -->
-  <div class="mb-5 flex items-center justify-between gap-3">
-    <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-      PASO FINAL • CONTRATO DIGITAL Y PRIVACIDAD (Versión {{ displayVersion() }})
-    </p>
-  </div>
-
   <div class="mb-5">
+    <p class="text-xs font-medium text-neutral-500">
+      Contrato digital · Versión {{ displayVersion() }}
+    </p>
     <h1
       id="terms-title"
-      class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[26px]"
+      class="mt-1 text-2xl font-semibold tracking-[-0.02em] text-neutral-950"
     >
       Términos y Condiciones
     </h1>
-    <p class="mt-1.5 text-sm leading-6 text-slate-500">
-      Antes de completar tu acceso al portal, revisa y acepta el contrato de Banca Electrónica y
-      nuestra Política de Tratamiento de Datos Personales.
+    <p class="mt-2 text-sm leading-6 text-neutral-500">
+      Revisa y acepta las condiciones de Banca Electrónica y la Política de Protección de Datos
+      Personales para completar tu acceso.
     </p>
   </div>
 
-  <!-- Cláusulas con scroll vertical estilizado -->
+  <!-- Cláusulas con scroll vertical adaptable a ventanas popup y móviles -->
   <div
     tabindex="0"
     role="region"
     aria-label="Contenido de Términos y Condiciones y Política de Privacidad"
-    class="max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-relaxed text-slate-600 shadow-inner focus-visible:outline-2 focus-visible:outline-emerald-700"
+    class="max-h-[min(14rem,34dvh)] overflow-y-auto rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 text-xs leading-relaxed text-neutral-600 focus-visible:outline-2 focus-visible:outline-[#052e2b] sm:max-h-56 sm:p-4"
   >
     <div class="space-y-4">
       <div>
-        <h2 class="font-semibold text-slate-900">1. Condiciones de Uso de Banca Electrónica</h2>
+        <h2 class="font-semibold text-neutral-900">1. Condiciones de Uso de Banca Electrónica</h2>
         <p class="mt-1">
           El acceso al portal digital de Aegis Financial Security es personal e intransferible. El
           titular se compromete a custodiar los elementos de identificación vinculados a su correo
@@ -38,7 +34,7 @@
       </div>
 
       <div>
-        <h2 class="font-semibold text-slate-900">
+        <h2 class="font-semibold text-neutral-900">
           2. Autenticación Reforzada y Códigos de Un Solo Uso (OTP)
         </h2>
         <p class="mt-1">
@@ -50,7 +46,7 @@
       </div>
 
       <div>
-        <h2 class="font-semibold text-slate-900">
+        <h2 class="font-semibold text-neutral-900">
           3. Tratamiento y Protección de Datos Personales
         </h2>
         <p class="mt-1">
@@ -62,7 +58,7 @@
       </div>
 
       <div>
-        <h2 class="font-semibold text-slate-900">
+        <h2 class="font-semibold text-neutral-900">
           4. Seguridad de Sesión, Cookies HttpOnly y Prevención de Fraude
         </h2>
         <p class="mt-1">
@@ -74,12 +70,12 @@
       </div>
 
       <div>
-        <h2 class="font-semibold text-slate-900">5. Vigencia y Registro de Aceptación</h2>
+        <h2 class="font-semibold text-neutral-900">5. Vigencia y Registro de Aceptación</h2>
         <p class="mt-1">
           Al marcar la casilla inferior y confirmar tu acceso, se registrará electrónicamente tu
           consentimiento informado junto con la versión vigente del contrato
-          (<span class="font-mono font-medium text-slate-800">v{{ displayVersion() }}</span>), fecha
-          y hora de aceptación.
+          (<span class="font-mono font-medium text-neutral-800">v{{ displayVersion() }}</span>),
+          fecha y hora de aceptación.
         </p>
       </div>
     </div>
@@ -88,20 +84,19 @@
   <!-- Checkbox interactivo -->
   <label
     for="accept-terms-checkbox"
-    class="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-slate-300"
-    [class.border-emerald-700/50]="hasAccepted()"
-    [class.bg-emerald-50/40]="hasAccepted()"
+    class="mt-5 flex cursor-pointer items-start gap-3 rounded-lg border border-neutral-200 bg-white p-3.5 transition-colors hover:border-neutral-300"
+    [class.border-[#052e2b]]="hasAccepted()"
   >
     <input
       id="accept-terms-checkbox"
       type="checkbox"
       [checked]="hasAccepted()"
       [disabled]="isLoading()"
-      class="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-slate-300 accent-emerald-800 focus:ring-2 focus:ring-emerald-700/20 disabled:cursor-not-allowed"
+      class="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-neutral-300 accent-[#052e2b] focus:ring-2 focus:ring-[#052e2b]/20 disabled:cursor-not-allowed"
       (change)="onToggleAcceptance($event)"
     />
-    <span class="text-xs leading-5 font-medium text-slate-700">
-      He leído y acepto los Términos y Condiciones del servicio y la Política de Privacidad
+    <span class="text-xs leading-5 text-neutral-700">
+      He leído y acepto los Términos y Condiciones del servicio y la Política de Privacidad.
     </span>
   </label>
 
@@ -111,7 +106,7 @@
       brnButton
       type="button"
       [disabled]="!canAccept()"
-      class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-900 active:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+      class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#052e2b] px-4 text-sm font-medium text-white transition-colors hover:bg-[#083f3b] active:bg-[#042321] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052e2b] disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 sm:h-11"
       (click)="onAccept()"
     >
       @if (isLoading()) {
@@ -121,7 +116,7 @@
         ></span>
         <span>Registrando aceptación...</span>
       } @else {
-        <span>Aceptar y continuar al portal</span>
+        <span>Aceptar y continuar</span>
       }
     </button>
 
@@ -130,7 +125,7 @@
         brnButton
         type="button"
         [disabled]="isLoading()"
-        class="text-xs font-medium text-slate-500 transition hover:text-rose-700 disabled:opacity-50"
+        class="text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900 disabled:opacity-50"
         (click)="onReject()"
       >
         Rechazar y cancelar acceso

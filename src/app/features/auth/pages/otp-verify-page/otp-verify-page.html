@@ -1,84 +1,119 @@
 <section aria-labelledby="otp-title">
-  <!-- Navegación superior de regreso -->
-  <div class="mb-6">
-    <button
-      brnButton
-      type="button"
-      [disabled]="isLoading()"
-      class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-2xs transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
-      (click)="onReturnToCredentials()"
-    >
-      <svg
-        class="size-3.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-      </svg>
-      <span>Cambiar correo o tarjeta</span>
-    </button>
-  </div>
-
-  <!-- Cabecera -->
+  <!-- Cabecera limpia y directa -->
   <div>
     <h1
       id="otp-title"
-      class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]"
+      class="text-[22px] font-semibold tracking-[-0.02em] text-neutral-950 sm:text-2xl"
     >
       Verifica tu identidad
     </h1>
-    @if (otpChallenge(); as challenge) {
-      <p class="mt-2 text-sm leading-6 text-slate-500">
-        Enviamos un código de {{ otpLength }} dígitos a
-        <span class="font-semibold text-slate-900">
-          {{ challenge.maskedEmail || (challenge.rawEmail | appMaskEmail) }}
-        </span>
+    @if (otpChallenge()) {
+      <p class="mt-1.5 text-sm leading-5 text-neutral-500">
+        Ingresa el código de {{ otpLength }} dígitos enviado a tu correo:
       </p>
     } @else {
-      <p class="mt-2 text-sm leading-6 text-slate-500">
+      <p class="mt-1.5 text-sm leading-5 text-neutral-500">
         Tu código de verificación ha expirado. Vuelve al paso anterior para solicitar uno nuevo.
       </p>
     }
   </div>
 
   @if (otpChallenge(); as challenge) {
-    <!-- Barra informativa unificada de expiración e intentos -->
+    <!-- Correo destino destacado + acción "Cambiar" a la derecha -->
     <div
-      class="mt-6 mb-6 flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 px-4 py-2.5 text-xs"
+      class="mt-4 flex items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50 px-3.5 py-2.5"
     >
-      <div class="flex items-center gap-2 text-slate-600">
-        <span class="relative flex size-2 shrink-0" aria-hidden="true">
-          <span
-            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"
-          ></span>
-          <span class="relative inline-flex size-2 rounded-full bg-emerald-600"></span>
+      <div class="flex min-w-0 items-center gap-2.5">
+        <span
+          class="grid size-8 shrink-0 place-items-center rounded-md bg-white text-[#052e2b] ring-1 ring-neutral-200"
+          aria-hidden="true"
+        >
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6" />
+          </svg>
         </span>
+
+        <div class="min-w-0">
+          <p class="text-[11px] leading-4 text-neutral-500">Enviado a</p>
+          <p class="truncate font-mono text-sm font-semibold text-neutral-950">
+            {{ challenge.maskedEmail || (challenge.rawEmail | appMaskEmail) }}
+          </p>
+        </div>
+      </div>
+
+      <button
+        brnButton
+        type="button"
+        [disabled]="isLoading()"
+        aria-label="Cambiar correo o tarjeta"
+        class="inline-flex min-h-9 shrink-0 items-center rounded-md border border-neutral-200 bg-white px-2.5 text-xs font-medium text-neutral-700 transition-colors hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052e2b] disabled:cursor-not-allowed disabled:opacity-50"
+        (click)="onReturnToCredentials()"
+      >
+        Cambiar
+      </button>
+    </div>
+
+    <!-- Expiración + indicador visual de intentos justo arriba de las cajitas -->
+    <div class="mt-6 mb-3 flex items-center justify-between gap-3 text-xs">
+      <div
+        class="inline-flex items-center gap-1.5"
+        [class.text-amber-700]="isExpiringSoon()"
+        [class.text-neutral-600]="!isExpiringSoon()"
+      >
+        <svg
+          class="size-3.5 shrink-0"
+          [class.text-amber-600]="isExpiringSoon()"
+          [class.text-neutral-400]="!isExpiringSoon()"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+        </svg>
         <span>
-          Código expira en
-          <span class="ml-0.5 font-mono font-semibold text-emerald-800">
+          Expira en
+          <span
+            class="ml-0.5 font-mono font-semibold tabular-nums"
+            [class.text-amber-700]="isExpiringSoon()"
+            [class.text-neutral-950]="!isExpiringSoon()"
+          >
             {{ formattedExpiry() }}
           </span>
         </span>
       </div>
 
-      <span class="h-3.5 w-px bg-slate-200" aria-hidden="true"></span>
-
-      <span
-        class="font-medium"
-        [class.text-amber-700]="challenge.remainingAttempts <= 1"
-        [class.font-semibold]="challenge.remainingAttempts <= 1"
-        [class.text-slate-600]="challenge.remainingAttempts > 1"
-      >
-        {{ challenge.remainingAttempts }}
-        {{ challenge.remainingAttempts === 1 ? 'intento disponible' : 'intentos disponibles' }}
-      </span>
+      <div class="inline-flex items-center gap-2">
+        <span class="inline-flex items-center gap-1" aria-hidden="true">
+          @for (slot of attemptSlots; track slot) {
+            <span
+              class="size-1.5 rounded-full transition-colors"
+              [class.bg-amber-600]="challenge.remainingAttempts === 1 && slot <= challenge.remainingAttempts"
+              [class.bg-[#052e2b]]="challenge.remainingAttempts > 1 && slot <= challenge.remainingAttempts"
+              [class.bg-neutral-200]="slot > challenge.remainingAttempts"
+            ></span>
+          }
+        </span>
+        <span
+          class="tabular-nums"
+          [class.font-semibold]="challenge.remainingAttempts <= 1"
+          [class.text-amber-700]="challenge.remainingAttempts <= 1"
+          [class.text-neutral-500]="challenge.remainingAttempts > 1"
+        >
+          @if (challenge.remainingAttempts === 1) {
+            Último intento
+          } @else {
+            {{ challenge.remainingAttempts }} intentos
+          }
+        </span>
+      </div>
     </div>
 
-    <!-- 6 cajitas OTP con separación vertical generosa -->
-    <div class="my-8">
+    <!-- 6 cajitas OTP con buena separación antes del botón -->
+    <div class="mb-7">
       <app-otp-code-input
         [length]="otpLength"
         [disabled]="isLoading() || !hasActiveChallenge()"
@@ -94,7 +129,7 @@
       brnButton
       type="button"
       [disabled]="!canSubmit()"
-      class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-900 active:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none"
+      class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#052e2b] px-4 text-sm font-medium text-white transition-colors hover:bg-[#083f3b] active:bg-[#042321] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052e2b] disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 sm:h-11"
       (click)="onVerify()"
     >
       @if (isLoading()) {
@@ -102,36 +137,36 @@
           class="size-4 animate-spin rounded-full border-2 border-white/30 border-t-white"
           aria-hidden="true"
         ></span>
-        <span>Verificando código...</span>
+        <span>Verificando...</span>
       } @else {
         <span>Verificar y continuar</span>
       }
     </button>
 
     <!-- Sección inferior centrada para Reenviar código -->
-    <div class="mt-6 text-center text-sm text-slate-500">
+    <div class="mt-5 text-center text-sm text-neutral-500">
       <span>¿No recibiste el código?</span>
       @if (canResendOtp()) {
         <button
           brnButton
           type="button"
-          class="ml-1.5 font-semibold text-emerald-700 underline-offset-4 transition hover:text-emerald-800 hover:underline"
+          class="ml-1.5 inline-flex min-h-9 items-center font-medium text-[#052e2b] underline underline-offset-4 transition-colors hover:text-[#083f3b]"
           (click)="onResend()"
         >
-          Reenviar nuevo código
+          Reenviar código
         </button>
       } @else {
-        <span class="ml-1.5 font-medium text-slate-500">
-          Puedes solicitar uno nuevo en {{ resendSecondsLeft() }}s
+        <span class="ml-1.5 tabular-nums text-neutral-500">
+          Reenviar en {{ resendSecondsLeft() }}s
         </span>
       }
     </div>
   } @else {
-    <div class="mt-8">
+    <div class="mt-6">
       <button
         brnButton
         type="button"
-        class="inline-flex h-12 w-full items-center justify-center rounded-xl bg-emerald-800 px-5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-900 active:bg-emerald-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+        class="inline-flex h-12 w-full items-center justify-center rounded-lg bg-[#052e2b] px-4 text-sm font-medium text-white transition-colors hover:bg-[#083f3b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052e2b] sm:h-11"
         (click)="onReturnToCredentials()"
       >
         Volver al inicio de sesión

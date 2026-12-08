@@ -1,290 +1,44 @@
-<div class="grid min-h-screen grid-cols-1 bg-white text-slate-900 lg:grid-cols-12">
-  <!-- Cabecera compacta móvil -->
-  <header
-    class="flex items-center justify-between bg-emerald-950 px-6 py-4 text-white lg:hidden"
+<div class="flex min-h-dvh flex-col bg-white text-neutral-900 lg:grid lg:grid-cols-12 lg:grid-rows-1">
+  <!-- Cabecera compacta para popup (70%) y móvil (30%) -->
+  <app-auth-mobile-header class="shrink-0 lg:hidden" />
+
+  <!-- Panel institucional izquierdo (solo escritorio amplio) -->
+  <app-auth-editorial-pane class="hidden min-w-0 lg:col-span-5 lg:flex lg:min-h-dvh" />
+
+  <!-- Área principal optimizada para popup compacto y móvil -->
+  <section
+    class="flex min-w-0 flex-1 flex-col justify-between bg-white px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-8 lg:col-span-7 lg:min-h-dvh lg:px-16 lg:py-10"
   >
-    <div class="flex items-center gap-2.5">
-      <span
-        class="grid size-8 place-items-center rounded-lg border border-white/15 bg-white/10 text-emerald-300"
-        aria-hidden="true"
-      >
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"
-          />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.75 1.75 3.5-3.75" />
-        </svg>
-      </span>
-      <div>
-        <p class="text-xs font-semibold tracking-[0.16em] text-white">AEGIS AUTH</p>
-        <p class="text-[11px] text-emerald-200/75">Banca Digital Segura</p>
-      </div>
-    </div>
+    <div class="hidden lg:block" aria-hidden="true"></div>
 
-    <span
-      class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-emerald-100"
-    >
-      <span class="size-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-      {{ isMockMode ? 'Mock IDP' : 'IDP Seguro' }}
-    </span>
-  </header>
-
-  <!-- Panel Izquierdo Editorial (Desktop) -->
-  <aside
-    aria-label="Información de seguridad institucional"
-    class="relative hidden flex-col justify-between overflow-hidden bg-emerald-950 bg-gradient-to-br from-emerald-950 via-[#042f2e] to-[#022c22] p-10 text-white lg:col-span-5 lg:flex xl:p-14"
-  >
-    <!-- Acentos sutiles de luz y profundidad -->
-    <div
-      class="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-emerald-400/10 blur-3xl"
-      aria-hidden="true"
-    ></div>
-    <div
-      class="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-white/5 blur-3xl"
-      aria-hidden="true"
-    ></div>
-    <div
-      class="pointer-events-none absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-white/15 to-transparent"
-      aria-hidden="true"
-    ></div>
-
-    <!-- Logo superior -->
-    <div class="relative z-10 flex items-center gap-3">
-      <span
-        class="grid size-10 place-items-center rounded-xl border border-white/15 bg-white/10 text-emerald-300 shadow-sm backdrop-blur-xs"
-        aria-hidden="true"
-      >
-        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"
-          />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12.5l1.75 1.75 3.5-3.75" />
-        </svg>
-      </span>
-      <div>
-        <p class="text-sm font-semibold tracking-[0.18em] text-white">AEGIS AUTH</p>
-        <p class="text-xs text-emerald-200/75">Proveedor de Identidad Bancario</p>
-      </div>
-    </div>
-
-    <!-- Mensaje editorial central -->
-    <div class="relative z-10 my-auto max-w-md py-12">
-      <p class="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-emerald-300/90">
-        Portal de Identidad Verificada
-      </p>
-      <h2 class="text-3xl font-semibold leading-[1.15] tracking-tight text-white xl:text-4xl">
-        Tu acceso protegido con estándares de banca moderna.
-      </h2>
-      <p class="mt-4 text-sm leading-6 text-emerald-100/80 xl:text-base xl:leading-7">
-        Autenticación en dos pasos sin exposición de tokens en el navegador. Cada inicio de sesión
-        se valida bajo controles anti-fraude en tiempo real.
-      </p>
-
-      <!-- Cápsulas minimalistas de seguridad -->
-      <ul class="mt-8 flex flex-wrap gap-2.5" aria-label="Controles de seguridad activos">
-        <li
-          class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-emerald-50/90 backdrop-blur-xs"
-        >
-          <span class="size-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-          Verificación 2FA OTP
-        </li>
-        <li
-          class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-emerald-50/90 backdrop-blur-xs"
-        >
-          <span class="size-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-          Protección Anti-Fraude
-        </li>
-        <li
-          class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-emerald-50/90 backdrop-blur-xs"
-        >
-          <span class="size-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-          Conexión Cifrada OpenIddict
-        </li>
-      </ul>
-    </div>
-
-    <!-- Pie institucional -->
-    <div class="relative z-10 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
-      <p class="text-xs text-emerald-100/60">
-        Aegis Financial Security · Cookies HttpOnly
-      </p>
-      <span
-        class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium text-emerald-200"
-      >
-        <span class="size-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-        {{ isMockMode ? 'Mock IDP Activo' : 'IDP Operativo' }}
-      </span>
-    </div>
-  </aside>
-
-  <!-- Panel Derecho Limpio (Formulario) -->
-  <div class="flex flex-col justify-center bg-slate-50/50 lg:col-span-7 lg:bg-white">
-    <main class="mx-auto w-full max-w-md px-6 py-10 sm:px-8 sm:py-12">
-      <!-- Banner de error accesible -->
+    <main class="mx-auto w-full max-w-[392px] sm:my-auto sm:py-2">
+      <!-- Errores de autenticación -->
       @if (errorMessage(); as error) {
-        <div
-          role="alert"
-          aria-live="polite"
-          class="mb-6 flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900"
-        >
-          <div class="flex items-start gap-2.5">
-            <span
-              class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-rose-100 text-xs font-bold text-rose-700"
-              aria-hidden="true"
-            >
-              !
-            </span>
-            <p class="leading-5">{{ error }}</p>
-          </div>
-          <button
-            brnButton
-            type="button"
-            aria-label="Cerrar mensaje de error"
-            class="shrink-0 rounded-md p-1 text-rose-500 transition hover:bg-rose-100 hover:text-rose-800 focus-visible:outline-2 focus-visible:outline-rose-400"
-            (click)="dismissError()"
-          >
-            ✕
-          </button>
-        </div>
+        <app-auth-error-banner [message]="error" (dismiss)="dismissError()" />
       }
 
+      <!-- Flujo de autenticación -->
       <router-outlet />
-
-      <brn-separator decorative class="my-8 block h-px w-full bg-slate-200/80" />
-
-      <footer class="flex items-center justify-between gap-3 text-xs text-slate-400">
-        <span class="inline-flex items-center gap-1.5">
-          <span class="size-1.5 rounded-full bg-emerald-600/80" aria-hidden="true"></span>
-          Sesión gestionada por el IDP
-        </span>
-        <span>Protegido por reCAPTCHA v3</span>
-      </footer>
     </main>
-  </div>
 
-  <!-- Widget flotante colapsable DevLab (solo en entorno mock) -->
-  @if (isMockMode) {
-    <div class="fixed right-4 bottom-4 z-40 flex flex-col items-end gap-2">
-      @if (isDevLabOpen()) {
-        <aside
-          aria-label="Simulador de seguridad DevLab"
-          class="w-80 rounded-2xl border border-slate-200 bg-white/95 p-4 text-xs text-slate-700 shadow-xl shadow-slate-900/10 backdrop-blur"
-        >
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <div>
-              <p class="font-semibold text-slate-900">DevLab · Simulador</p>
-              <p class="text-[11px] text-slate-500">
-                reCAPTCHA: <span class="font-mono text-emerald-700">{{ recaptchaMode() }}</span>
-              </p>
-            </div>
-            <button
-              brnButton
-              type="button"
-              aria-label="Cerrar panel DevLab"
-              class="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-              (click)="toggleDevLab()"
-            >
-              ✕
-            </button>
-          </div>
-
-          <div class="mt-3 space-y-3">
-            <!-- Toggle Primer Ingreso (Términos y Condiciones) -->
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <p class="font-medium text-slate-800">Simular Primer Ingreso</p>
-                <p class="text-[11px] text-slate-500">Exigir Términos y Condiciones tras OTP</p>
-              </div>
-              <button
-                brnButton
-                type="button"
-                role="switch"
-                aria-label="Simular Primer Ingreso (Exigir Términos y Condiciones)"
-                [attr.aria-checked]="simulateFirstLoginTerms()"
-                class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-                [class.bg-emerald-700]="simulateFirstLoginTerms()"
-                [class.bg-slate-300]="!simulateFirstLoginTerms()"
-                (click)="toggleFirstLoginTerms()"
-              >
-                <span
-                  class="inline-block size-4 rounded-full bg-white shadow-xs transition-transform"
-                  [class.translate-x-6]="simulateFirstLoginTerms()"
-                  [class.translate-x-1]="!simulateFirstLoginTerms()"
-                ></span>
-              </button>
-            </div>
-
-            <!-- Toggle Simular Bot (reCAPTCHA) -->
-            <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-              <div>
-                <p class="font-medium text-slate-800">Simular Bot (score bajo)</p>
-                <p class="text-[11px] text-slate-500">Fuerza rechazo 423 por reCAPTCHA</p>
-              </div>
-              <button
-                brnButton
-                type="button"
-                role="switch"
-                aria-label="Simular Bot con bajo score de reCAPTCHA"
-                [attr.aria-checked]="simulateLowScoreBot()"
-                class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-                [class.bg-rose-600]="simulateLowScoreBot()"
-                [class.bg-slate-300]="!simulateLowScoreBot()"
-                (click)="toggleBotSimulation()"
-              >
-                <span
-                  class="inline-block size-4 rounded-full bg-white shadow-xs transition-transform"
-                  [class.translate-x-6]="simulateLowScoreBot()"
-                  [class.translate-x-1]="!simulateLowScoreBot()"
-                ></span>
-              </button>
-            </div>
-
-            @if (lastRecaptchaToken(); as token) {
-              <div class="rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                <div class="flex items-center justify-between text-[10px] text-slate-500">
-                  <span class="uppercase tracking-wider">Último token</span>
-                  @if (lastRecaptchaAction(); as action) {
-                    <span class="font-mono text-emerald-700">{{ action }}</span>
-                  }
-                </div>
-                <p class="mt-1 break-all font-mono text-[11px] text-slate-700">{{ token }}</p>
-              </div>
-            }
-
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5 text-[11px] text-slate-600 space-y-1">
-              <p class="font-semibold text-slate-800">Atajos de prueba</p>
-              <p>OTP válido: <code class="font-mono font-semibold text-emerald-700">123456</code></p>
-              <p>Tarjeta bloqueada: <code class="font-mono font-semibold text-amber-700">000000</code></p>
-              <p>Envío &lt; 700ms activa Trampa de Arena</p>
-            </div>
-          </div>
-        </aside>
-      }
-
-      <button
-        brnButton
-        type="button"
-        [attr.aria-expanded]="isDevLabOpen()"
-        class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg shadow-slate-900/10 transition hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
-        (click)="toggleDevLab()"
-      >
-        <span
-          class="size-2 rounded-full"
-          [class.bg-rose-500]="simulateLowScoreBot()"
-          [class.bg-emerald-600]="!simulateLowScoreBot()"
-          aria-hidden="true"
-        ></span>
-        <span>DevLab</span>
-        @if (simulateLowScoreBot()) {
-          <span class="rounded-full bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
-            Bot ON
-          </span>
-        }
-      </button>
-    </div>
-  }
+    <footer
+      class="mx-auto mt-6 flex w-full max-w-[392px] flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-4 text-[11px] text-neutral-400"
+    >
+      <span>Sesión gestionada por el IDP</span>
+      <span>reCAPTCHA v3</span>
+    </footer>
+  </section>
 </div>
+
+<!-- Herramientas exclusivas de desarrollo (fuera del grid para no generar una fila implícita) -->
+@defer (when isMockMode) {
+  <app-auth-dev-lab
+    [recaptchaMode]="recaptchaMode()"
+    [simulateFirstLoginTerms]="simulateFirstLoginTerms()"
+    [simulateLowScoreBot]="simulateLowScoreBot()"
+    [lastRecaptchaToken]="lastRecaptchaToken()"
+    [lastRecaptchaAction]="lastRecaptchaAction()"
+    (toggleFirstLoginTerms)="toggleFirstLoginTerms()"
+    (toggleBotSimulation)="toggleBotSimulation()"
+  />
+}

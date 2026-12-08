@@ -25,6 +25,7 @@ export class OtpVerifyPage {
   protected readonly authFlow = inject(AuthFlowStateService);
 
   protected readonly otpLength = environment.security.otpLength;
+  protected readonly attemptSlots = [1, 2, 3] as const;
   protected readonly isLoading = this.authFlow.isLoading;
   protected readonly errorMessage = this.authFlow.errorMessage;
   protected readonly otpChallenge = this.authFlow.otpChallenge;
@@ -50,6 +51,10 @@ export class OtpVerifyPage {
     const seconds = total % 60;
     return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   });
+
+  protected readonly isExpiringSoon = computed(
+    () => this.expiresInSeconds() > 0 && this.expiresInSeconds() <= 30,
+  );
 
   protected readonly canSubmit = computed(
     () =>
