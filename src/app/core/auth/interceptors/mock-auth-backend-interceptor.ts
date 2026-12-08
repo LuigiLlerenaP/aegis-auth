@@ -9,6 +9,7 @@ import {
   type InitiateLoginRequestContract,
   type InitiateLoginResponseContract,
   type ResendOtpRequestContract,
+  type SessionResponseContract,
   type VerifyOtpRequestContract,
   type VerifyOtpResponseContract,
 } from '../../../features/auth/contracts/auth-api.contract';
@@ -36,6 +37,10 @@ const CURRENT_TERMS_VERSION = 'v2026.1';
 
 const mockChallenges = new Map<string, MockChallengeEntry>();
 const mockPendingTerms = new Map<string, MockPendingTermsEntry>();
+let mockAuthenticatedSession: SessionResponseContract = {
+  isAuthenticated: false,
+  email: null,
+};
 
 export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
   if (!environment.useMockAuthBackend || !req.url.includes('/auth/')) {
@@ -47,6 +52,11 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
   return of(null).pipe(
     delay(650), // Simula latencia de red realista (650ms)
     mergeMap(() => {
+      // 0. SIMULACIÓN DE GET /api/auth/session
+      if (req.url.endsWith(AUTH_API_ENDPOINTS.session) && req.method === 'GET') {
+        return of(new HttpResponse({ status: 200, body: mockAuthenticatedSession }));
+      }
+
       // 1. SIMULACIÓN DE POST /api/auth/initiate
       if (req.url.endsWith(AUTH_API_ENDPOINTS.initiateLogin) && req.method === 'POST') {
         const body = req.body as InitiateLoginRequestContract;
@@ -163,6 +173,11 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
           body.returnUrl ?? stored.returnUrl,
           environment.defaultReturnUrl,
         );
+        mockAuthenticatedSession = {
+          isAuthenticated: true,
+          email: stored.email,
+        };
+
         const response: VerifyOtpResponseContract = {
           requiresTermsAcceptance: false,
           redirectUrl,
@@ -194,6 +209,10 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
         }
 
         mockPendingTerms.delete(body.challengeId);
+        mockAuthenticatedSession = {
+          isAuthenticated: true,
+          email: pending.email,
+        };
 
         const redirectUrl = AuthMapper.sanitizeReturnUrl(
           body.returnUrl ?? pending.returnUrl,
@@ -239,6 +258,10 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
 
       // 4. SIMULACIÓN DE POST /api/auth/logout
       if (req.url.endsWith(AUTH_API_ENDPOINTS.logout) && req.method === 'POST') {
+        mockAuthenticatedSession = {
+          isAuthenticated: false,
+          email: null,
+        };
         return of(new HttpResponse({ status: 204 }));
       }
 

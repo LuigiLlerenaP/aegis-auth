@@ -1,4 +1,5 @@
 export const AUTH_API_ENDPOINTS = {
+  session: '/auth/session',
   initiateLogin: '/auth/initiate',
   verifyOtp: '/auth/verify-otp',
   resendOtp: '/auth/resend-otp',
@@ -6,7 +7,13 @@ export const AUTH_API_ENDPOINTS = {
   logout: '/auth/logout',
 } as const;
 
+export type SessionResponseContract = {
+  readonly isAuthenticated: boolean;
+  readonly email: string | null;
+};
+
 export const PUBLIC_AUTH_API_ENDPOINTS: readonly string[] = [
+  AUTH_API_ENDPOINTS.session,
   AUTH_API_ENDPOINTS.initiateLogin,
   AUTH_API_ENDPOINTS.verifyOtp,
   AUTH_API_ENDPOINTS.resendOtp,
