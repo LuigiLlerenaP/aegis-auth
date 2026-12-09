@@ -1,8 +1,10 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { BrnButton } from '@spartan-ng/brain/button';
 
 @Component({
   selector: 'app-auth-error-banner',
-  imports: [],
+  imports: [BrnButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './auth-error-banner.html',
 })
 export class AuthErrorBanner {

@@ -87,7 +87,20 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+  }
+
+  /* Oculta el icono nativo de mostrar/ocultar contraseña en Edge/IE para evitar duplicado con el botón propio */
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear {
+    display: none;
   }
 }

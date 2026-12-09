@@ -15,7 +15,9 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([
         sandTrapInterceptor,
         authTokenInterceptor,
-        ...(environment.useMockAuthBackend ? [mockAuthBackendInterceptor] : []),
+        ...(!environment.production && environment.useMockAuthBackend
+          ? [mockAuthBackendInterceptor]
+          : []),
       ]),
     ),
   ],

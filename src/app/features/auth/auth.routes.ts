@@ -2,6 +2,7 @@ import type { Routes } from '@angular/router';
 import { guestGuard } from '../../core/auth/guards/guest-guard';
 import { preventUnloadGuard } from './guards/prevent-unload-guard';
 import { requireChallengeGuard } from './guards/require-challenge-guard';
+import { requireLockoutGuard } from './guards/require-lockout-guard';
 import { requireTermsGuard } from './guards/require-terms-guard';
 import { AuthShellLayout } from './layouts/auth-shell-layout/auth-shell-layout';
 import { AccountLockedPage } from './pages/account-locked-page/account-locked-page';
@@ -37,6 +38,7 @@ export const routes: Routes = [
       {
         path: 'locked',
         component: AccountLockedPage,
+        canActivate: [guestGuard, requireLockoutGuard],
         title: 'Aegis Auth | Acceso pausado',
       },
     ],

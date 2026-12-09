@@ -8,8 +8,8 @@ import { AuthBrandLogo } from '../auth-brand-logo/auth-brand-logo';
 })
 export class AuthEditorialPane {
   protected readonly securityFeatures = [
-    'Verificación 2FA OTP',
-    'Protección Anti-Fraude',
-    'Conexión Cifrada OpenIddict',
+    'Correo y últimos dígitos de tarjeta',
+    'Código de un solo uso por correo',
+    'Sesión gestionada en el servidor',
   ];
 }

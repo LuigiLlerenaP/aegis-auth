@@ -29,6 +29,20 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/core/auth/interceptors/mock-auth-backend-interceptor.ts",
+                  "with": "src/app/core/auth/interceptors/mock-auth-backend-interceptor.production.ts"
+                },
+                {
+                  "replace": "src/app/core/auth/security/recaptcha.service.ts",
+                  "with": "src/app/core/auth/security/recaptcha.service.production.ts"
+                },
+                {
+                  "replace": "src/app/features/auth/layouts/auth-shell-layout/auth-shell-layout.ts",
+                  "with": "src/app/features/auth/layouts/auth-shell-layout/auth-shell-layout.production.ts"
+                }
+              ],
               "budgets": [
                 {
                   "type": "initial",

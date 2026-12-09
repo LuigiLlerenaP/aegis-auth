@@ -1,15 +1,14 @@
-import { Component, signal } from '@angular/core';
-import { BrnButton } from '@spartan-ng/brain/button';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { SessionStoreService } from '../../../../core/auth/services/session-store.service';
 
 @Component({
   selector: 'app-home-page',
-  imports: [BrnButton],
+  imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home-page.html',
 })
 export class HomePage {
-  protected readonly isLoginSimulationActive = signal(false);
+  private readonly sessionStore = inject(SessionStoreService);
 
-  protected toggleLoginSimulation(): void {
-    this.isLoginSimulationActive.update((active) => !active);
-  }
+  protected readonly authenticatedEmail = this.sessionStore.authenticatedEmail;
 }

@@ -1,12 +1,13 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-auth-brand-logo',
   imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './auth-brand-logo.html',
 })
 export class AuthBrandLogo {
-  readonly subtitle = input.required<string>();
-  readonly title = input.required<string>();
-  readonly compact = input<boolean>();
+  readonly title = input<string>('Aegis');
+  readonly subtitle = input<string>('');
+  readonly compact = input<boolean>(false);
 }

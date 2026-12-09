@@ -16,6 +16,7 @@ import {
 import { AuthMapper } from '../../../features/auth/mappers/auth.mapper';
 import type { ProblemDetailsContract } from '../../../shared/contracts/problem-details.contract';
 import { AuthDevLabService } from '../services/auth-dev-lab.service';
+import { isApiEndpoint } from '../utils/api-request.utils';
 
 type MockChallengeEntry = {
   email: string;
@@ -28,9 +29,11 @@ type MockPendingTermsEntry = {
   email: string;
   termsVersion: string;
   returnUrl: string | null;
+  expiresAtEpochMs: number;
 };
 
 const OTP_EXPIRES_IN_SECONDS = 180;
+const TERMS_EXPIRES_IN_SECONDS = 300;
 const MAX_OTP_ATTEMPTS = 3;
 const MOCK_VALID_OTP = '123456';
 const CURRENT_TERMS_VERSION = 'v2026.1';
@@ -43,9 +46,15 @@ let mockAuthenticatedSession: SessionResponseContract = {
 };
 
 export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!environment.useMockAuthBackend || !req.url.includes('/auth/')) {
+  // The mock must never intercept production traffic, even if configuration is changed by mistake.
+  if (environment.production || !environment.useMockAuthBackend) {
     return next(req);
   }
+
+  const matchingEndpoint = Object.values(AUTH_API_ENDPOINTS).some((endpoint) =>
+    isApiEndpoint(req.url, environment.apiUrl, endpoint),
+  );
+  if (!matchingEndpoint) return next(req);
 
   const devLab = inject(AuthDevLabService);
 
@@ -53,12 +62,18 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
     delay(650), // Simula latencia de red realista (650ms)
     mergeMap(() => {
       // 0. SIMULACIÓN DE GET /api/auth/session
-      if (req.url.endsWith(AUTH_API_ENDPOINTS.session) && req.method === 'GET') {
+      if (
+        isApiEndpoint(req.url, environment.apiUrl, AUTH_API_ENDPOINTS.session) &&
+        req.method === 'GET'
+      ) {
         return of(new HttpResponse({ status: 200, body: mockAuthenticatedSession }));
       }
 
       // 1. SIMULACIÓN DE POST /api/auth/initiate
-      if (req.url.endsWith(AUTH_API_ENDPOINTS.initiateLogin) && req.method === 'POST') {
+      if (
+        isApiEndpoint(req.url, environment.apiUrl, AUTH_API_ENDPOINTS.initiateLogin) &&
+        req.method === 'POST'
+      ) {
         const body = req.body as InitiateLoginRequestContract;
         const honeypot = body.honeypotValue ?? '';
 
@@ -106,7 +121,10 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       // 2. SIMULACIÓN DE POST /api/auth/verify-otp
-      if (req.url.endsWith(AUTH_API_ENDPOINTS.verifyOtp) && req.method === 'POST') {
+      if (
+        isApiEndpoint(req.url, environment.apiUrl, AUTH_API_ENDPOINTS.verifyOtp) &&
+        req.method === 'POST'
+      ) {
         const body = req.body as VerifyOtpRequestContract;
 
         if (isLowScoreRecaptchaToken(body.recaptchaToken)) {
@@ -158,6 +176,7 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
             email: stored.email,
             termsVersion: CURRENT_TERMS_VERSION,
             returnUrl: body.returnUrl ?? stored.returnUrl,
+            expiresAtEpochMs: Date.now() + TERMS_EXPIRES_IN_SECONDS * 1000,
           });
 
           const response: VerifyOtpResponseContract = {
@@ -187,11 +206,15 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       // 3. SIMULACIÓN DE POST /api/auth/accept-terms
-      if (req.url.endsWith(AUTH_API_ENDPOINTS.acceptTerms) && req.method === 'POST') {
+      if (
+        isApiEndpoint(req.url, environment.apiUrl, AUTH_API_ENDPOINTS.acceptTerms) &&
+        req.method === 'POST'
+      ) {
         const body = req.body as AcceptTermsRequestContract;
         const pending = mockPendingTerms.get(body.challengeId);
 
-        if (!pending) {
+        if (!pending || Date.now() >= pending.expiresAtEpochMs) {
+          mockPendingTerms.delete(body.challengeId);
           return throwProblem({
             status: 401,
             title: 'Terms Session Expired',
@@ -224,7 +247,10 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       // 4. SIMULACIÓN DE POST /api/auth/resend-otp
-      if (req.url.endsWith(AUTH_API_ENDPOINTS.resendOtp) && req.method === 'POST') {
+      if (
+        isApiEndpoint(req.url, environment.apiUrl, AUTH_API_ENDPOINTS.resendOtp) &&
+        req.method === 'POST'
+      ) {
         const body = req.body as ResendOtpRequestContract;
 
         if (isLowScoreRecaptchaToken(body.recaptchaToken)) {
@@ -257,7 +283,10 @@ export const mockAuthBackendInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       // 4. SIMULACIÓN DE POST /api/auth/logout
-      if (req.url.endsWith(AUTH_API_ENDPOINTS.logout) && req.method === 'POST') {
+      if (
+        isApiEndpoint(req.url, environment.apiUrl, AUTH_API_ENDPOINTS.logout) &&
+        req.method === 'POST'
+      ) {
         mockAuthenticatedSession = {
           isAuthenticated: false,
           email: null,

@@ -36,7 +36,7 @@ export class CredentialsPage {
   private readonly emailInput = viewChild<ElementRef<HTMLInputElement>>('emailInput');
   private readonly cardDigitsInput = viewChild<ElementRef<HTMLInputElement>>('cardDigitsInput');
 
-  private readonly formOpenedAtMs = performance.now();
+  private formOpenedAtMs = performance.now();
 
   protected readonly cardDigitsLength = environment.security.cardDigitsLength;
   protected readonly isMockMode = environment.useMockAuthBackend;
@@ -45,7 +45,7 @@ export class CredentialsPage {
   protected readonly showCardDigits = signal(false);
 
   protected readonly form = this.formBuilder.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
     cardDigits: [
       '',
       [
@@ -98,11 +98,18 @@ export class CredentialsPage {
     const { email, cardDigits } = this.form.getRawValue();
     const clientFillDurationMs = Math.max(0, Math.round(performance.now() - this.formOpenedAtMs));
 
-    await this.authFlow.submitCredentials({
-      email,
-      cardDigits,
-      honeypotValue: this.honeypotValue(),
-      clientFillDurationMs,
-    });
+    try {
+      await this.authFlow.submitCredentials({
+        email,
+        cardDigits,
+        honeypotValue: this.honeypotValue(),
+        clientFillDurationMs,
+      });
+    } finally {
+      // Evita mantener los dígitos de la tarjeta en el formulario tras el envío y reinicia el cronómetro.
+      this.form.controls.cardDigits.reset('');
+      this.showCardDigits.set(false);
+      this.formOpenedAtMs = performance.now();
+    }
   }
 }

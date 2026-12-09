@@ -71,18 +71,7 @@ export class AuthFlowStateService implements IAuthFlow {
     this.patchState({ isLoading: true, errorMessage: null, lockout: null });
 
     try {
-      // 1. Trampa de Arena local (Honeypot lleno o llenado en tiempo inhumano)
-      if (this.isBotBehaviorDetected(input)) {
-        await this.simulateTarpitDelay();
-        await this.transitionToLockout(
-          'SAND_TRAP_TRIGGERED',
-          'Detectamos actividad inusual. Acceso pausado temporalmente.',
-          300,
-        );
-        return;
-      }
-
-      // 2. Token reCAPTCHA + llamada HTTP al Paso 1
+      // 1. Token reCAPTCHA + llamada HTTP al Paso 1 (enviando señales anti-bot al servidor)
       const recaptchaToken = await this.recaptcha.execute('login_initiate');
       const currentReturnUrl = this.stateSignal().returnUrl;
 
@@ -95,7 +84,7 @@ export class AuthFlowStateService implements IAuthFlow {
         }),
       );
 
-      // 3. Mapeo limpio de Contract -> Model y actualización atómica
+      // 2. Mapeo limpio de Contract -> Model y actualización atómica
       const challenge = AuthMapper.toOtpChallengeState(response, input.email);
       this.patchState({ otpChallenge: challenge });
 
@@ -122,6 +111,7 @@ export class AuthFlowStateService implements IAuthFlow {
     }
 
     this.patchState({ isLoading: true, errorMessage: null });
+    let nativeSubmitTriggered = false;
 
     try {
       const recaptchaToken = await this.recaptcha.execute('login_verify_otp');
@@ -135,6 +125,7 @@ export class AuthFlowStateService implements IAuthFlow {
           recaptchaToken,
           returnUrl: currentReturnUrl,
         });
+        nativeSubmitTriggered = true;
         return;
       }
 
@@ -174,7 +165,9 @@ export class AuthFlowStateService implements IAuthFlow {
     } catch (error) {
       await this.handleOtpError(error, challenge);
     } finally {
-      this.patchState({ isLoading: false });
+      if (!nativeSubmitTriggered) {
+        this.patchState({ isLoading: false });
+      }
     }
   }
 
@@ -244,19 +237,27 @@ export class AuthFlowStateService implements IAuthFlow {
     }
   }
 
-  async logout(): Promise<void> {
+  async logout(): Promise<boolean> {
     try {
       await firstValueFrom(this.authApi.logout());
-    } catch {
-      // Limpiamos estado local incluso si la revocación remota falla
-    } finally {
       this.sessionStore.clearSession();
-      this.resetFlow();
+      this.resetFlow(false);
       await this.router.navigate(['/auth/credentials']);
+      return true;
+    } catch {
+      return false;
     }
   }
 
   async returnToCredentialsStep(): Promise<void> {
+    const navigated = await this.router.navigate(['/auth/credentials'], {
+      queryParamsHandling: 'preserve',
+    });
+
+    if (!navigated) {
+      return;
+    }
+
     this.clearAllTimers();
     this.patchState({
       errorMessage: null,
@@ -264,16 +265,15 @@ export class AuthFlowStateService implements IAuthFlow {
       pendingTerms: null,
       resendSecondsLeft: 0,
     });
-    await this.router.navigate(['/auth/credentials'], { queryParamsHandling: 'preserve' });
   }
 
   clearError(): void {
     this.patchState({ errorMessage: null });
   }
 
-  resetFlow(): void {
+  resetFlow(preserveReturnUrl = true): void {
     this.clearAllTimers();
-    const preservedReturnUrl = this.stateSignal().returnUrl;
+    const preservedReturnUrl = preserveReturnUrl ? this.stateSignal().returnUrl : null;
     this.stateSignal.set({
       ...INITIAL_AUTH_FLOW_STATE,
       returnUrl: preservedReturnUrl,
@@ -286,22 +286,21 @@ export class AuthFlowStateService implements IAuthFlow {
     this.stateSignal.update((current) => ({ ...current, ...patch }));
   }
 
-  private isBotBehaviorDetected(input: SubmitCredentialsInput): boolean {
-    return (
-      input.honeypotValue.trim().length > 0 ||
-      input.clientFillDurationMs < environment.security.minHumanFillTimeMs
-    );
-  }
-
   private submitOtpViaNativeFormPost(fields: {
     readonly challengeId: string;
     readonly otpCode: string;
     readonly recaptchaToken: string;
     readonly returnUrl: string | null;
   }): void {
+    const actionUrl = `${environment.apiUrl}${AUTH_API_ENDPOINTS.verifyOtp}`;
+    const resolvedAction = new URL(actionUrl, window.location.origin);
+    if (resolvedAction.origin !== window.location.origin) {
+      throw new Error('Destino de verificación OTP no permitido fuera del origen actual.');
+    }
+
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action = `${environment.apiUrl}${AUTH_API_ENDPOINTS.verifyOtp}`;
+    form.action = `${resolvedAction.pathname}${resolvedAction.search}`;
     form.style.display = 'none';
 
     const appendField = (name: string, value: string): void => {
@@ -332,6 +331,15 @@ export class AuthFlowStateService implements IAuthFlow {
   }
 
   private async handleOtpError(error: unknown, challenge: OtpChallengeState): Promise<void> {
+    // Errores locales (p. ej. reCAPTCHA bloqueado/sin red) no deben descontar intentos válidos del OTP
+    if (!(error instanceof HttpErrorResponse)) {
+      this.patchState({
+        errorMessage:
+          'No pudimos completar la verificación de seguridad (reCAPTCHA). Verifica tu conexión o bloqueadores de scripts e intenta nuevamente.',
+      });
+      return;
+    }
+
     const problem = this.extractProblemDetails(error);
 
     if (problem?.errorCode === 'OTP_EXPIRED') {
@@ -355,7 +363,7 @@ export class AuthFlowStateService implements IAuthFlow {
     }
 
     // Errores de red o servidor (5xx) no deben descontar intentos válidos del usuario
-    if (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500)) {
+    if (error.status === 0 || error.status >= 500) {
       this.patchState({
         errorMessage:
           problem?.detail ?? 'No pudimos conectar con el servidor. Intenta nuevamente en unos segundos.',
@@ -383,10 +391,22 @@ export class AuthFlowStateService implements IAuthFlow {
   }
 
   private async handleApiError(error: unknown): Promise<void> {
+    if (!(error instanceof HttpErrorResponse)) {
+      this.patchState({
+        errorMessage:
+          'No pudimos completar la verificación de seguridad (reCAPTCHA). Verifica tu conexión o bloqueadores de scripts e intenta nuevamente.',
+      });
+      return;
+    }
+
     const problem = this.extractProblemDetails(error);
 
     if (problem?.errorCode === 'OTP_EXPIRED') {
+      const hadPendingTerms = this.pendingTerms() !== null;
       this.expireCurrentChallenge(problem.detail);
+      if (hadPendingTerms) {
+        await this.router.navigate(['/auth/credentials'], { queryParamsHandling: 'preserve' });
+      }
       return;
     }
 
@@ -396,6 +416,14 @@ export class AuthFlowStateService implements IAuthFlow {
         problem.detail || 'Demasiados intentos. Acceso bloqueado temporalmente.',
         problem.retryAfterSeconds ?? 120,
       );
+      return;
+    }
+
+    if (error.status === 0 || error.status >= 500) {
+      this.patchState({
+        errorMessage:
+          problem?.detail ?? 'No pudimos conectar con el servidor. Intenta nuevamente en unos segundos.',
+      });
       return;
     }
 
@@ -483,6 +511,7 @@ export class AuthFlowStateService implements IAuthFlow {
     this.clearAllTimers();
     this.patchState({
       otpChallenge: null,
+      pendingTerms: null,
       resendSecondsLeft: 0,
       errorMessage: message,
     });
@@ -525,9 +554,5 @@ export class AuthFlowStateService implements IAuthFlow {
   private clearAllTimers(): void {
     this.clearCooldownTimer();
     this.clearChallengeExpiryTimer();
-  }
-
-  private async simulateTarpitDelay(): Promise<void> {
-    await new Promise<void>((resolve) => setTimeout(resolve, 2500));
   }
 }

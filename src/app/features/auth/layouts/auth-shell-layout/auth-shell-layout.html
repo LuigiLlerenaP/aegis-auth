@@ -1,36 +1,49 @@
-<div class="flex min-h-dvh flex-col bg-white text-neutral-900 lg:grid lg:grid-cols-12 lg:grid-rows-1">
-  <!-- Cabecera compacta para popup (70%) y móvil (30%) -->
-  <app-auth-mobile-header class="shrink-0 lg:hidden" />
-
-  <!-- Panel institucional izquierdo (solo escritorio amplio) -->
-  <app-auth-editorial-pane class="hidden min-w-0 lg:col-span-5 lg:flex lg:min-h-dvh" />
-
-  <!-- Área principal optimizada para popup compacto y móvil -->
-  <section
-    class="flex min-w-0 flex-1 flex-col justify-between bg-white px-5 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pt-8 lg:col-span-7 lg:min-h-dvh lg:px-16 lg:py-10"
+<div
+  class="flex min-h-dvh flex-col bg-white text-gray-900 sm:bg-gradient-to-b sm:from-[#E5EFEA] sm:via-[#EDF4F1] sm:to-[#F3F8F6] sm:px-6 sm:py-10"
+>
+  <div
+    class="mx-auto flex w-full max-w-[408px] flex-1 flex-col justify-between px-5 pt-7 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:my-auto sm:flex-none sm:px-0 sm:py-0"
   >
-    <div class="hidden lg:block" aria-hidden="true"></div>
+    <div>
+      <!-- Cabecera de marca sobria -->
+      <header class="mb-7 flex items-center justify-between sm:mb-6 sm:justify-center">
+        <app-auth-brand-logo title="Aegis Auth" />
+      </header>
 
-    <main class="mx-auto w-full max-w-[392px] sm:my-auto sm:py-2">
-      <!-- Errores de autenticación -->
-      @if (errorMessage(); as error) {
-        <app-auth-error-banner [message]="error" (dismiss)="dismissError()" />
-      }
+      <!-- Tarjeta principal -->
+      <main
+        class="w-full sm:rounded-xl sm:border sm:border-[#D4E2DC] sm:bg-white sm:p-8 sm:shadow-[0_1px_2px_rgba(15,92,78,0.06),0_12px_32px_-8px_rgba(15,92,78,0.12)]"
+      >
+        @if (errorMessage(); as error) {
+          <app-auth-error-banner [message]="error" (dismiss)="dismissError()" />
+        }
 
-      <!-- Flujo de autenticación -->
-      <router-outlet />
-    </main>
+        <router-outlet />
+      </main>
+    </div>
 
+    <!-- Pie discreto -->
     <footer
-      class="mx-auto mt-6 flex w-full max-w-[392px] flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-4 text-[11px] text-neutral-400"
+      class="mt-8 flex items-center justify-center gap-1.5 text-xs text-[#547069] sm:mt-6"
     >
-      <span>Sesión gestionada por el IDP</span>
-      <span>reCAPTCHA v3</span>
+      <svg
+        class="size-3.5 text-[#0f5c4e]/75"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      <span>Conexión cifrada · Aegis Auth</span>
     </footer>
-  </section>
+  </div>
 </div>
 
-<!-- Herramientas exclusivas de desarrollo (fuera del grid para no generar una fila implícita) -->
+<!-- Herramientas exclusivas de desarrollo -->
 @defer (when isMockMode) {
   <app-auth-dev-lab
     [recaptchaMode]="recaptchaMode()"

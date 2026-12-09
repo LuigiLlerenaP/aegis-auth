@@ -5,20 +5,13 @@ import { environment } from '../../../../../environments/environment';
 import { RecaptchaService } from '../../../../core/auth/security/recaptcha.service';
 import { AuthDevLabService } from '../../../../core/auth/services/auth-dev-lab.service';
 import { AuthFlowStateService } from '../../services/auth-flow-state.service';
-import { AuthMobileHeader } from '../../components/auth-mobile-header/auth-mobile-header';
+import { AuthBrandLogo } from '../../components/auth-brand-logo/auth-brand-logo';
 import { AuthErrorBanner } from '../../components/auth-error-banner/auth-error-banner';
-import { AuthEditorialPane } from '../../components/auth-editorial-pane/auth-editorial-pane';
 import { AuthDevLab } from '../../components/auth-dev-lab/auth-dev-lab';
 
 @Component({
   selector: 'app-auth-shell-layout',
-  imports: [
-    RouterOutlet,
-    AuthMobileHeader,
-    AuthErrorBanner,
-    AuthEditorialPane,
-    AuthDevLab,
-  ],
+  imports: [RouterOutlet, AuthBrandLogo, AuthErrorBanner, AuthDevLab],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './auth-shell-layout.html',
 })

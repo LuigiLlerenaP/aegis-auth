@@ -1,112 +1,99 @@
 <section aria-labelledby="terms-title">
   <div class="mb-5">
-    <p class="text-xs font-medium text-neutral-500">
-      Contrato digital · Versión {{ displayVersion() }}
-    </p>
-    <h1
-      id="terms-title"
-      class="mt-1 text-2xl font-semibold tracking-[-0.02em] text-neutral-950"
-    >
-      Términos y Condiciones
-    </h1>
-    <p class="mt-2 text-sm leading-6 text-neutral-500">
-      Revisa y acepta las condiciones de Banca Electrónica y la Política de Protección de Datos
-      Personales para completar tu acceso.
+    <div class="flex items-baseline justify-between gap-2">
+      <h1
+        id="terms-title"
+        class="text-[22px] font-semibold tracking-[-0.02em] text-gray-950"
+      >
+        Términos y condiciones
+      </h1>
+      <span class="shrink-0 font-mono text-[11px] text-gray-400">v{{ displayVersion() }}</span>
+    </div>
+    <p class="mt-1 text-sm leading-5 text-gray-500">
+      Revisa y acepta las condiciones del servicio para completar tu acceso.
     </p>
   </div>
 
-  <!-- Cláusulas con scroll vertical adaptable a ventanas popup y móviles -->
+  <!-- Cláusulas -->
   <div
     tabindex="0"
     role="region"
     aria-label="Contenido de Términos y Condiciones y Política de Privacidad"
-    class="max-h-[min(14rem,34dvh)] overflow-y-auto rounded-lg border border-neutral-200 bg-neutral-50 p-3.5 text-xs leading-relaxed text-neutral-600 focus-visible:outline-2 focus-visible:outline-[#052e2b] sm:max-h-56 sm:p-4"
+    class="max-h-[min(14rem,34dvh)] overflow-y-auto rounded-lg border border-gray-200 bg-gray-50/70 p-4 text-xs leading-relaxed text-gray-600 focus-visible:outline-2 focus-visible:outline-[#0f5c4e] sm:max-h-56"
   >
-    <div class="space-y-4">
+    <div class="space-y-3.5">
       <div>
-        <h2 class="font-semibold text-neutral-900">1. Condiciones de Uso de Banca Electrónica</h2>
+        <h2 class="font-semibold text-gray-900">1. Condiciones de uso</h2>
         <p class="mt-1">
-          El acceso al portal digital de Aegis Financial Security es personal e intransferible. El
-          titular se compromete a custodiar los elementos de identificación vinculados a su correo
-          electrónico, los dígitos de verificación de su tarjeta y los dispositivos autorizados,
-          notificando de inmediato cualquier actividad no reconocida.
+          El acceso al portal digital es personal e intransferible. El titular se compromete a
+          custodiar sus credenciales, los dígitos de verificación de su tarjeta y los dispositivos
+          autorizados, notificando cualquier actividad no reconocida.
         </p>
       </div>
 
       <div>
-        <h2 class="font-semibold text-neutral-900">
-          2. Autenticación Reforzada y Códigos de Un Solo Uso (OTP)
-        </h2>
+        <h2 class="font-semibold text-gray-900">2. Verificación en dos pasos (OTP)</h2>
         <p class="mt-1">
-          Cada inicio de sesión requiere validación en dos factores mediante un código OTP temporal
-          enviado al canal registrado. Los códigos tienen vigencia limitada y un máximo de tres (3)
-          intentos fallidos; superado este umbral, el sistema aplicará un bloqueo preventivo
-          automático para resguardar tu cuenta.
+          Cada inicio de sesión requiere un código temporal enviado a tu correo registrado. Los
+          códigos tienen vigencia limitada y un máximo de intentos fallidos antes de aplicar un
+          bloqueo preventivo.
         </p>
       </div>
 
       <div>
-        <h2 class="font-semibold text-neutral-900">
-          3. Tratamiento y Protección de Datos Personales
-        </h2>
+        <h2 class="font-semibold text-gray-900">3. Protección de datos personales</h2>
         <p class="mt-1">
-          De conformidad con la normativa vigente de protección de datos personales, autorizas el
-          tratamiento de tus datos de identificación, trazabilidad de acceso, dirección IP y señales
-          anti-fraude exclusivamente para verificar tu identidad, prevenir accesos no autorizados,
-          cumplir obligaciones regulatorias y prestar los servicios contratados.
+          Autorizas el tratamiento de tus datos de identificación, trazabilidad de acceso y señales
+          antifraude exclusivamente para verificar tu identidad, prevenir accesos no autorizados y
+          cumplir obligaciones regulatorias.
         </p>
       </div>
 
       <div>
-        <h2 class="font-semibold text-neutral-900">
-          4. Seguridad de Sesión, Cookies HttpOnly y Prevención de Fraude
-        </h2>
+        <h2 class="font-semibold text-gray-900">4. Seguridad de sesión</h2>
         <p class="mt-1">
-          La sesión autenticada se gestiona íntegramente en el Proveedor de Identidad (OpenIddict /
-          ASP.NET Core Identity) mediante cookies cifradas <code class="font-mono">HttpOnly</code> y
-          protección Antiforgery (CSRF), sin almacenar credenciales ni tokens de acceso en el
-          almacenamiento local del navegador.
+          La sesión se gestiona en el servidor mediante cookies cifradas
+          <code class="font-mono text-gray-800">HttpOnly</code> y protección CSRF, sin almacenar
+          credenciales ni tokens en el almacenamiento local del navegador.
         </p>
       </div>
 
       <div>
-        <h2 class="font-semibold text-neutral-900">5. Vigencia y Registro de Aceptación</h2>
+        <h2 class="font-semibold text-gray-900">5. Registro de aceptación</h2>
         <p class="mt-1">
-          Al marcar la casilla inferior y confirmar tu acceso, se registrará electrónicamente tu
-          consentimiento informado junto con la versión vigente del contrato
-          (<span class="font-mono font-medium text-neutral-800">v{{ displayVersion() }}</span>),
-          fecha y hora de aceptación.
+          Al confirmar tu acceso, se registrará electrónicamente tu consentimiento con la versión
+          vigente (<span class="font-mono font-medium text-gray-800">v{{ displayVersion() }}</span>),
+          fecha y hora.
         </p>
       </div>
     </div>
   </div>
 
-  <!-- Checkbox interactivo -->
+  <!-- Checkbox -->
   <label
     for="accept-terms-checkbox"
-    class="mt-5 flex cursor-pointer items-start gap-3 rounded-lg border border-neutral-200 bg-white p-3.5 transition-colors hover:border-neutral-300"
-    [class.border-[#052e2b]]="hasAccepted()"
+    class="mt-4 flex cursor-pointer items-start gap-2.5 py-1 select-none"
   >
     <input
       id="accept-terms-checkbox"
       type="checkbox"
       [checked]="hasAccepted()"
       [disabled]="isLoading()"
-      class="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-neutral-300 accent-[#052e2b] focus:ring-2 focus:ring-[#052e2b]/20 disabled:cursor-not-allowed"
+      class="mt-0.5 size-4 shrink-0 cursor-pointer rounded border-gray-300 accent-[#0f5c4e] focus:ring-2 focus:ring-[#0f5c4e]/20 disabled:cursor-not-allowed"
       (change)="onToggleAcceptance($event)"
     />
-    <span class="text-xs leading-5 text-neutral-700">
-      He leído y acepto los Términos y Condiciones del servicio y la Política de Privacidad.
+    <span class="text-[13px] leading-5 text-gray-700">
+      He leído y acepto los Términos y Condiciones y la Política de Privacidad.
     </span>
   </label>
 
   <!-- Acciones -->
-  <div class="mt-6 space-y-3">
+  <div class="mt-5 space-y-2.5">
     <button
       brnButton
       type="button"
       [disabled]="!canAccept()"
-      class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#052e2b] px-4 text-sm font-medium text-white transition-colors hover:bg-[#083f3b] active:bg-[#042321] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#052e2b] disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 sm:h-11"
+      class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#0f5c4e] px-4 text-sm font-medium text-white transition-colors hover:bg-[#0c4c40] active:bg-[#093c33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5c4e] disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
       (click)="onAccept()"
     >
       @if (isLoading()) {
@@ -120,16 +107,14 @@
       }
     </button>
 
-    <div class="text-center">
-      <button
-        brnButton
-        type="button"
-        [disabled]="isLoading()"
-        class="text-xs font-medium text-neutral-500 transition-colors hover:text-neutral-900 disabled:opacity-50"
-        (click)="onReject()"
-      >
-        Rechazar y cancelar acceso
-      </button>
-    </div>
+    <button
+      brnButton
+      type="button"
+      [disabled]="isLoading()"
+      class="inline-flex h-10 w-full items-center justify-center rounded-lg text-[13px] font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50"
+      (click)="onReject()"
+    >
+      Cancelar acceso
+    </button>
   </div>
 </section>

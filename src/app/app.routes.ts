@@ -1,5 +1,5 @@
 import type { Routes } from '@angular/router';
-import { authGuard } from './core/auth/guards/auth-guard';
+import { authActivateChildGuard, authGuard } from './core/auth/guards/auth-guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'auth/credentials' },
@@ -10,6 +10,7 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     canMatch: [authGuard],
+    canActivateChild: [authActivateChildGuard],
     loadChildren: () =>
       import('./features/dashboard/dashboard.routes').then((module) => module.routes),
   },

@@ -25,7 +25,6 @@ export class OtpVerifyPage {
   protected readonly authFlow = inject(AuthFlowStateService);
 
   protected readonly otpLength = environment.security.otpLength;
-  protected readonly attemptSlots = [1, 2, 3] as const;
   protected readonly isLoading = this.authFlow.isLoading;
   protected readonly errorMessage = this.authFlow.errorMessage;
   protected readonly otpChallenge = this.authFlow.otpChallenge;
@@ -60,6 +59,7 @@ export class OtpVerifyPage {
     () =>
       !this.isLoading() &&
       this.hasActiveChallenge() &&
+      this.expiresInSeconds() > 0 &&
       this.otpCode().length === this.otpLength,
   );
 

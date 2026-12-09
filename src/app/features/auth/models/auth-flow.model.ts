@@ -10,6 +10,7 @@ export type OtpChallengeState = {
   readonly rawEmail: string;
   readonly challengeId: string;
   readonly maskedEmail: string;
+  readonly maxAttempts: number;
   readonly remainingAttempts: number;
   readonly expiresAtEpochMs: number;
 };

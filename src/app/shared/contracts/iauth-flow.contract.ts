@@ -50,8 +50,8 @@ export type IAuthFlow = {
   readonly verifyOtpCode: (otpCode: string) => Promise<void>;
   readonly acceptTerms: () => Promise<void>;
   readonly resendOtpCode: () => Promise<void>;
-  readonly logout: () => Promise<void>;
+  readonly logout: () => Promise<boolean>;
   readonly returnToCredentialsStep: () => Promise<void>;
   readonly clearError: () => void;
-  readonly resetFlow: () => void;
+  readonly resetFlow: (preserveReturnUrl?: boolean) => void;
 };

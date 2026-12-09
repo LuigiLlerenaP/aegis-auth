@@ -1,0 +1,50 @@
+<div
+  class="w-[min(calc(100vw-2rem),24rem)] rounded-xl border border-gray-200 bg-white p-6 text-gray-900 shadow-[0_20px_50px_-12px_rgba(16,24,40,0.22)]"
+>
+  <div class="flex items-start gap-3.5">
+    <span
+      class="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-[#0f5c4e]/10 text-[#0f5c4e]"
+      aria-hidden="true"
+    >
+      <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+        />
+      </svg>
+    </span>
+
+    <div class="min-w-0 flex-1">
+      <h2
+        brnAlertDialogTitle
+        class="text-base font-semibold tracking-[-0.01em] text-gray-950"
+      >
+        {{ data.title }}
+      </h2>
+      <p brnAlertDialogDescription class="mt-1.5 text-sm leading-5 text-gray-500">
+        {{ data.description }}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button
+      brnButton
+      type="button"
+      class="inline-flex h-10 items-center justify-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 hover:text-gray-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5c4e]"
+      (click)="onCancel()"
+    >
+      {{ data.cancelLabel }}
+    </button>
+
+    <button
+      brnButton
+      type="button"
+      class="inline-flex h-10 items-center justify-center rounded-lg bg-[#0f5c4e] px-4 text-sm font-medium text-white transition-colors hover:bg-[#0c4c40] active:bg-[#093c33] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f5c4e]"
+      (click)="onConfirm()"
+    >
+      {{ data.confirmLabel }}
+    </button>
+  </div>
+</div>

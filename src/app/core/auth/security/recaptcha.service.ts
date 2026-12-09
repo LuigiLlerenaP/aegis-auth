@@ -111,14 +111,12 @@ export class RecaptchaService {
     this.scriptLoadPromise = new Promise<boolean>((resolve) => {
       const existingScript = this.document.getElementById(RECAPTCHA_SCRIPT_ID);
       if (existingScript) {
-        resolve(typeof window !== 'undefined' && Boolean(window.grecaptcha));
-        return;
+        if (typeof window !== 'undefined' && Boolean(window.grecaptcha)) {
+          resolve(true);
+          return;
+        }
+        existingScript.remove();
       }
-
-      const timeoutId = setTimeout(() => {
-        this.scriptLoadPromise = null;
-        resolve(false);
-      }, SCRIPT_LOAD_TIMEOUT_MS);
 
       const script = this.document.createElement('script');
       script.id = RECAPTCHA_SCRIPT_ID;
@@ -126,16 +124,30 @@ export class RecaptchaService {
       script.async = true;
       script.defer = true;
 
-      script.onload = () => {
+      let settled = false;
+      const finish = (loaded: boolean): void => {
+        if (settled) {
+          return;
+        }
+        settled = true;
         clearTimeout(timeoutId);
-        resolve(typeof window !== 'undefined' && Boolean(window.grecaptcha));
+        if (!loaded) {
+          script.remove();
+          this.scriptLoadPromise = null;
+        }
+        resolve(loaded);
+      };
+
+      const timeoutId = setTimeout(() => {
+        finish(false);
+      }, SCRIPT_LOAD_TIMEOUT_MS);
+
+      script.onload = () => {
+        finish(typeof window !== 'undefined' && Boolean(window.grecaptcha));
       };
 
       script.onerror = () => {
-        clearTimeout(timeoutId);
-        script.remove();
-        this.scriptLoadPromise = null;
-        resolve(false);
+        finish(false);
       };
 
       this.document.head.appendChild(script);
