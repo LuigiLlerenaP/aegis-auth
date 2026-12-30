@@ -1,0 +1,172 @@
+using System.Net;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+public static class UtilitarioRespuestaEstructuraBase
+{
+    private static readonly JsonSerializerOptions opcionesJson = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        NumberHandling = JsonNumberHandling.AllowReadingFromString
+    };
+
+    private sealed record MensajeRespuestaDto(
+        string? Id,
+        bool HuboError,
+        string? FuenteError,
+        int? CodigoRespuesta,
+        string? MensajeRespuesta);
+
+    // Captura en 1 sola lectura del stream tanto { "Mensaje": { ... } } como el error plano en raíz
+    private sealed record ErrorIntegracionDto(
+        MensajeRespuestaDto? Mensaje,
+        bool HuboError,
+        int? CodigoRespuesta,
+        string? MensajeRespuesta);
+
+    // Captura en 1 sola lectura el sobre estándar { "Data", "Mensaje" } y un error plano en 200 OK
+    private sealed record RespuestaIntegracionDto<TRespuesta>(
+        TRespuesta? Data,
+        MensajeRespuestaDto? Mensaje,
+        bool HuboError,
+        int? CodigoRespuesta,
+        string? MensajeRespuesta);
+
+    /// <summary>
+    /// Procesa una respuesta HTTP mediante stream y retorna la data tipada de la estructura base.
+    /// </summary>
+    public static async Task<TRespuesta> ProcesarEstructuraBaseAsync<TRespuesta>(
+        this HttpResponseMessage respuestaHttp,
+        CancellationToken tokenCancelacion = default)
+        where TRespuesta : class
+    {
+        ArgumentNullException.ThrowIfNull(respuestaHttp);
+
+        // 1. Camino de error HTTP (400, 404, 500...): lee el stream directo al contrato de error
+        if (!respuestaHttp.IsSuccessStatusCode)
+        {
+            await LanzarExcepcionPorErrorHttpAsync(respuestaHttp, tokenCancelacion);
+        }
+
+        // 2. Camino 2xx: una sola lectura del stream
+        RespuestaIntegracionDto<TRespuesta>? respuesta =
+            await DeserializarStreamAsync<RespuestaIntegracionDto<TRespuesta>>(
+                respuestaHttp,
+                tokenCancelacion);
+
+        if (respuesta is null)
+        {
+            throw new ExcepcionAplicacion(
+                $"No se pudo deserializar la respuesta HTTP a {typeof(TRespuesta).FullName}.");
+        }
+
+        // Antipatrón: 200 OK con error envuelto dentro de Mensaje
+        if (respuesta.Mensaje?.HuboError == true)
+        {
+            LanzarExcepcionControlada(
+                respuesta.Mensaje.CodigoRespuesta,
+                respuesta.Mensaje.MensajeRespuesta,
+                respuestaHttp.StatusCode);
+        }
+
+        // Red de seguridad: 200 OK con el JSON de error plano en raíz
+        if (respuesta.HuboError)
+        {
+            LanzarExcepcionControlada(
+                respuesta.CodigoRespuesta,
+                respuesta.MensajeRespuesta,
+                respuestaHttp.StatusCode);
+        }
+
+        return respuesta.Data
+            ?? throw new ExcepcionAplicacion(
+                "No se recibió información en la respuesta del servicio.");
+    }
+
+    private static async Task LanzarExcepcionPorErrorHttpAsync(
+        HttpResponseMessage respuestaHttp,
+        CancellationToken tokenCancelacion)
+    {
+        ErrorIntegracionDto? error = await DeserializarStreamSeguroAsync<ErrorIntegracionDto>(
+            respuestaHttp,
+            tokenCancelacion);
+
+        if (error?.Mensaje is not null &&
+            (error.Mensaje.HuboError || !string.IsNullOrWhiteSpace(error.Mensaje.MensajeRespuesta)))
+        {
+            LanzarExcepcionControlada(
+                error.Mensaje.CodigoRespuesta,
+                error.Mensaje.MensajeRespuesta,
+                respuestaHttp.StatusCode);
+        }
+
+        if (error is not null &&
+            (error.HuboError || !string.IsNullOrWhiteSpace(error.MensajeRespuesta)))
+        {
+            LanzarExcepcionControlada(
+                error.CodigoRespuesta,
+                error.MensajeRespuesta,
+                respuestaHttp.StatusCode);
+        }
+
+        throw new ExcepcionAplicacion(
+            codigo: (int)respuestaHttp.StatusCode, // Usa .ToString() si 'codigo' es string
+            mensaje: $"Error HTTP {(int)respuestaHttp.StatusCode} ({respuestaHttp.ReasonPhrase}).");
+    }
+
+    private static async Task<TDestino?> DeserializarStreamAsync<TDestino>(
+        HttpResponseMessage respuestaHttp,
+        CancellationToken tokenCancelacion)
+    {
+        await using Stream stream =
+            await respuestaHttp.Content.ReadAsStreamAsync(tokenCancelacion);
+
+        try
+        {
+            return await JsonSerializer.DeserializeAsync<TDestino>(
+                stream,
+                opcionesJson,
+                tokenCancelacion);
+        }
+        catch (JsonException)
+        {
+            throw new ExcepcionAplicacion(
+                $"No se pudo deserializar la respuesta HTTP a {typeof(TDestino).FullName}.");
+        }
+    }
+
+    private static async Task<TDestino?> DeserializarStreamSeguroAsync<TDestino>(
+        HttpResponseMessage respuestaHttp,
+        CancellationToken tokenCancelacion)
+    {
+        await using Stream stream =
+            await respuestaHttp.Content.ReadAsStreamAsync(tokenCancelacion);
+
+        try
+        {
+            return await JsonSerializer.DeserializeAsync<TDestino>(
+                stream,
+                opcionesJson,
+                tokenCancelacion);
+        }
+        catch (JsonException)
+        {
+            return default;
+        }
+    }
+
+    private static void LanzarExcepcionControlada(
+        int? codigoRespuesta,
+        string? mensajeRespuesta,
+        HttpStatusCode statusCode)
+    {
+        int codigo = codigoRespuesta ?? (int)statusCode;
+        string mensaje = string.IsNullOrWhiteSpace(mensajeRespuesta)
+            ? $"Error HTTP {(int)statusCode}."
+            : mensajeRespuesta;
+
+        throw new ExcepcionAplicacion(
+            codigo: codigo, // Usa codigo.ToString() si 'codigo' es string
+            mensaje: mensaje);
+    }
+}
